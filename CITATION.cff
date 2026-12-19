@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "Si vous réutilisez Boîte Nette, citez le projet avec les informations ci-dessous."
+type: software
+title: "Boîte Nette"
+abstract: "Outil de nettoyage de messagerie pour le Digital Cleanup Day : il repère les emails devenus inutiles, les déplace vers la corbeille et affiche le nombre d'emails supprimés et le poids libéré."
+authors:
+  - name: "Institut du Numérique Responsable"
+license: EUPL-1.2
+keywords:
+  - "Digital Cleanup Day"
+  - "numérique responsable"
+  - "messagerie"
+  - "email"
