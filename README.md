@@ -1,12 +1,12 @@
 # Boîte Nette
 
-Boîte Nette aide chacun à vider sa messagerie des emails devenus inutiles, puis affiche le nombre d'emails supprimés et le poids libéré.
+Boîte Nette aide chacun à vider sa messagerie des emails devenus inutiles, puis affiche le nombre d'emails supprimés et une estimation du poids libéré.
 
 L'Institut du Numérique Responsable prépare cet outil pour les opérations du Digital Cleanup Day. Il rejoindra la boîte à outils du site de l'événement.
 
 ## État du projet
 
-Le projet est en phase de conception. Ce dépôt ne contient pas encore de code. Ce document décrit ce que nous prévoyons de construire et les questions à trancher avant de commencer.
+Le projet est en phase de conception. Ce dépôt ne contient pas encore de code. Ce document décrit ce que nous prévoyons de construire et les questions à trancher avant de commencer. Le détail figure dans le [document de conception](docs/conception/2026-12-20-conception-v1.md).
 
 ## À qui s'adresse l'outil
 
@@ -14,17 +14,18 @@ Au grand public, sans compétence technique. La personne ouvre une page web, se 
 
 ## Ce que l'outil propose de supprimer
 
-- les invitations d'agenda dont l'événement est passé ;
+- les invitations d'agenda reçues il y a plus de six mois ;
 - les avis d'expédition et de livraison anciens ;
 - les publicités et lettres d'information anciennes ;
+- les notifications anciennes des réseaux sociaux ;
 - les emails volumineux, à cause de leurs pièces jointes.
 
 Les invitations et les avis de livraison sont nombreux mais légers. Les pièces jointes et les vieilles publicités libèrent la majeure partie de la place. Le parcours les présente donc en premier.
 
 ## Déroulé prévu
 
-1. La personne clique sur « Se connecter avec Google » ou « Se connecter avec Microsoft ».
-2. L'outil analyse la boîte et ne supprime rien. Il affiche, pour chaque catégorie, le nombre d'emails et leur poids.
+1. La personne clique sur « Se connecter avec Google ». La connexion Microsoft arrive avec la deuxième version.
+2. L'outil analyse la boîte et ne supprime rien. Il affiche, pour chaque catégorie, le nombre d'emails et leur poids estimé.
 3. La personne coche les catégories à nettoyer et confirme.
 4. L'outil déplace les emails choisis vers la corbeille.
 5. L'outil affiche le bilan et explique comment vider la corbeille. La messagerie ne libère la place qu'à ce moment-là, ou après 30 jours.
@@ -46,7 +47,7 @@ L'outil tourne dans le navigateur de la personne. Le navigateur parle à la mess
 | Messagerie | Première version |
 |---|---|
 | Gmail | Analyse, suppression et bilan chiffré |
-| Outlook.com, Hotmail | Analyse, suppression et bilan chiffré |
+| Outlook.com, Hotmail | Fiche de recherches, puis analyse, suppression et bilan chiffré dans la deuxième version |
 | Orange, Free, Yahoo, iCloud et autres | Fiches de recherches à copier dans la messagerie, sans calcul du poids |
 
 Les messageries de la troisième ligne n'offrent pas d'accès depuis un navigateur. Un script en ligne de commande (IMAP) pourra les couvrir plus tard, pour les animateurs d'ateliers.
