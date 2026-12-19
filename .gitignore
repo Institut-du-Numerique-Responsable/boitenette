@@ -12,6 +12,7 @@ Desktop.ini
 # Outils d'assistance au développement (mémoire et réglages locaux)
 .remember/
 .claude/
+.superpowers/
 graphify-out/
 
 # Secrets et identifiants : aucun ne doit entrer dans le dépôt
