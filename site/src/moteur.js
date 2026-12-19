@@ -77,3 +77,65 @@ export async function analyser(catalogue, fournisseur, { signal, surProgression 
 
   return { categories };
 }
+
+export const TAILLE_PAQUET = 1000;
+
+// Renvoie une nouvelle analyse sans cet email. L'analyse reçue reste intacte.
+export function retirer(analyse, categorieId, emailId) {
+  return {
+    categories: analyse.categories.map((categorie) => {
+      if (categorie.id !== categorieId) return categorie;
+      const poidsParId = new Map(categorie.poidsParId);
+      poidsParId.delete(emailId);
+      return { ...categorie, poidsParId };
+    }),
+  };
+}
+
+// Met à la corbeille les emails des catégories demandées, par paquets.
+// Le bilan compte les seuls emails que le fournisseur confirme. Une panne ou
+// une annulation ne lève pas d'erreur : le bilan dit ce qui est fait
+// (reussis), ce qui a échoué (echecs) et ce qui reste à faire (restants).
+export async function nettoyer(analyse, categorieIds, fournisseur, { signal, surProgression } = {}) {
+  const choisies = analyse.categories.filter((categorie) => categorieIds.includes(categorie.id));
+  const categorieDe = new Map();
+  for (const categorie of choisies) {
+    for (const id of categorie.poidsParId.keys()) categorieDe.set(id, categorie);
+  }
+
+  const aTraiter = [...categorieDe.keys()];
+  const reussis = [];
+  const echecs = [];
+  let restants = [];
+  let interrompu = false;
+
+  for (let debut = 0; debut < aTraiter.length; debut += TAILLE_PAQUET) {
+    const paquet = aTraiter.slice(debut, debut + TAILLE_PAQUET);
+    try {
+      signal?.throwIfAborted();
+      const resultat = await fournisseur.mettreALaCorbeille(paquet, { signal });
+      reussis.push(...resultat.reussis);
+      echecs.push(...resultat.echecs);
+    } catch {
+      interrompu = true;
+      restants = aTraiter.slice(debut);
+      break;
+    }
+    surProgression?.({ fait: Math.min(debut + TAILLE_PAQUET, aTraiter.length), total: aTraiter.length });
+  }
+
+  const compteurs = new Map(choisies.map((categorie) => [categorie.id, { id: categorie.id, nombre: 0, poids: 0 }]));
+  for (const id of reussis) {
+    const categorie = categorieDe.get(id);
+    const compteur = compteurs.get(categorie.id);
+    compteur.nombre += 1;
+    compteur.poids += categorie.poidsParId.get(id);
+  }
+
+  return { categories: [...compteurs.values()], reussis, echecs, restants, interrompu };
+}
+
+// Sort de la corbeille les emails qu'un nettoyage vient d'y mettre.
+export function annuler(bilan, fournisseur, { signal } = {}) {
+  return fournisseur.sortirDeLaCorbeille(bilan.reussis, { signal });
+}
