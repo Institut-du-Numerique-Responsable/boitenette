@@ -65,13 +65,18 @@ export function transition(etat, action) {
 
     case "ANNULATION_TERMINEE":
       if (etat.ecran !== "bilan") return etat;
-      return { ...etat, annule: true };
+      // Une annulation incomplète laisse le bilan affiché, avec l'erreur.
+      if (action.echecs > 0) return { ...etat, erreur: action.message };
+      return { ...etat, annule: true, erreur: null };
 
     case "ERREUR":
       if (etat.ecran === "analyse") return { ...etatInitial(), erreur: action.message };
       return { ...etat, erreur: action.message };
 
     case "RETOUR_ACCUEIL":
+      // Pendant le nettoyage, des emails sont déjà partis à la corbeille :
+      // l'écran suivant est le bilan, qui seul permet de les en sortir.
+      if (etat.ecran === "nettoyage") return etat;
       return etatInitial();
 
     default:

@@ -92,7 +92,7 @@ export const TEXTES = {
 
   erreurs: {
     analyse: "L'analyse s'est interrompue. Relancez-la.",
-    annulation: "L'annulation a échoué. Les emails sont toujours dans la corbeille.",
+    annulation: "L'annulation est incomplète : des emails sont restés dans la corbeille.",
     liste: "La liste n'a pas pu être chargée.",
   },
 };

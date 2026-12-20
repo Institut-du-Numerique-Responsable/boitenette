@@ -110,3 +110,29 @@ test("RETOUR_ACCUEIL efface l'analyse et le bilan", () => {
   const etat = auChoix({ type: "RETOUR_ACCUEIL" });
   assert.deepEqual(etat, etatInitial());
 });
+
+test("RETOUR_ACCUEIL est refusé pendant le nettoyage : le bilan doit s'afficher", () => {
+  const pendant = auChoix(
+    { type: "CATEGORIE_BASCULEE", id: "publicites" },
+    { type: "CONFIRMATION_DEMANDEE" },
+    { type: "NETTOYAGE_DEMARRE" },
+  );
+  assert.equal(pendant.ecran, "nettoyage");
+  assert.equal(transition(pendant, { type: "RETOUR_ACCUEIL" }), pendant);
+});
+
+test("une annulation incomplète garde le bilan et signale l'erreur", () => {
+  const bilan = { categories: [], reussis: ["a", "b"], echecs: [], restants: [], interrompu: false };
+  const auBilan = auChoix(
+    { type: "CATEGORIE_BASCULEE", id: "publicites" },
+    { type: "CONFIRMATION_DEMANDEE" },
+    { type: "NETTOYAGE_DEMARRE" },
+    { type: "NETTOYAGE_TERMINE", bilan },
+  );
+  const partiel = transition(auBilan, { type: "ANNULATION_TERMINEE", echecs: 1, message: "échec partiel" });
+  assert.equal(partiel.annule, false);
+  assert.equal(partiel.erreur, "échec partiel");
+  const complet = transition(partiel, { type: "ANNULATION_TERMINEE", echecs: 0 });
+  assert.equal(complet.annule, true);
+  assert.equal(complet.erreur, null);
+});

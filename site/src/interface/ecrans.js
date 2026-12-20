@@ -44,6 +44,25 @@ function progression(etat) {
   return barre;
 }
 
+function texteProgression(etat) {
+  const p = etat.progression;
+  if (!p) return "\u00a0";
+  return etat.ecran === "analyse"
+    ? TEXTES.analyse.etape(p.libelle)
+    : TEXTES.nettoyage.avancement(formaterNombre(p.fait), formaterNombre(p.total));
+}
+
+// Met à jour la barre et son texte sans redessiner l'écran : le bouton
+// « Arrêter » reste le même nœud, donc cliquable et stable pour un lecteur d'écran.
+export function mettreAJourProgression(etat) {
+  const barre = document.getElementById("barre-progression");
+  const texte = document.getElementById("texte-progression");
+  if (!barre || !texte || !etat.progression) return;
+  barre.max = etat.progression.total;
+  barre.value = etat.progression.fait;
+  texte.textContent = texteProgression(etat);
+}
+
 function totalDes(categories) {
   let emails = 0;
   let octets = 0;
@@ -76,7 +95,7 @@ export function rendreAnalyse(etat, vue, actions) {
     titre(t.titre),
     el("p", {}, t.explication),
     progression(etat),
-    el("p", { class: "etape" }, etat.progression ? t.etape(etat.progression.libelle) : "\u00a0"),
+    el("p", { id: "texte-progression", class: "etape" }, texteProgression(etat)),
     el("p", { class: "actions" },
       el("button", { id: "arreter", type: "button", surClic: actions.arreter }, t.arreter)),
   );
@@ -237,12 +256,11 @@ export function rendreConfirmation(etat, vue, actions) {
 
 export function rendreNettoyage(etat, vue, actions) {
   const t = TEXTES.nettoyage;
-  const p = etat.progression;
   return el("div", { class: "ecran" },
     titre(t.titre),
     el("p", {}, t.explication),
     progression(etat),
-    el("p", { class: "etape" }, p ? t.avancement(formaterNombre(p.fait), formaterNombre(p.total)) : "\u00a0"),
+    el("p", { id: "texte-progression", class: "etape" }, texteProgression(etat)),
     el("p", { class: "actions" },
       el("button", { id: "arreter", type: "button", surClic: actions.arreter }, t.arreter)),
   );

@@ -9,7 +9,7 @@ import { creerFournisseurDemo } from "../fournisseurs/demo.js";
 import { genererBoiteFictive } from "../fournisseurs/boite-fictive.js";
 import { formaterNombre, formaterPoids } from "../format.js";
 import { TEXTES } from "../textes/fr.js";
-import { ECRANS, totalCoche } from "./ecrans.js";
+import { ECRANS, mettreAJourProgression, totalCoche } from "./ecrans.js";
 
 const PAS_LISTE = 25;
 
@@ -20,6 +20,8 @@ let etat = etatInitial();
 let vue = nouvelleVue();
 let fournisseur = null;
 let controleur = null;
+let entreeHistorique = false;
+let annulationEnCours = false;
 
 function nouvelleVue() {
   return { ouvertes: new Set(), charges: new Map(), enChargement: new Set(), erreurListe: null, pas: PAS_LISTE };
@@ -48,7 +50,8 @@ function appliquer(action, options = {}) {
   const suivant = transition(etat, action);
   if (suivant === etat) return;
   etat = suivant;
-  dessiner({ ecranPrecedent, ...options });
+  if (action.type === "PROGRESSION") mettreAJourProgression(etat);
+  else dessiner({ ecranPrecedent, ...options });
 }
 
 function estAnnulation(erreur) {
@@ -57,6 +60,7 @@ function estAnnulation(erreur) {
 
 const actions = {
   async demarrerAnalyse() {
+    if (etat.ecran !== "accueil") return;
     const maintenant = Date.now();
     fournisseur = creerFournisseurDemo({
       emails: genererBoiteFictive({ maintenant }),
@@ -66,13 +70,18 @@ const actions = {
     vue = nouvelleVue();
     controleur = new AbortController();
     // Une entrée d'historique : le bouton « Précédent » ramène à l'accueil.
-    history.pushState({ boitenette: true }, "");
+    // Une seule entrée, même après plusieurs analyses.
+    if (!entreeHistorique) {
+      history.pushState({ boitenette: true }, "");
+      entreeHistorique = true;
+    }
     appliquer({ type: "ANALYSE_DEMARREE" });
     try {
       const analyse = await analyser(CATALOGUE, fournisseur, {
         signal: controleur.signal,
         surProgression: ({ categorieId, fait, total }) => {
           const rang = CATALOGUE.categories.findIndex((categorie) => categorie.id === categorieId);
+          if (fait === 1) annoncer(TEXTES.analyse.etape(TEXTES.categories[categorieId].libelle));
           appliquer({
             type: "PROGRESSION",
             fait: rang * total + fait,
@@ -118,6 +127,12 @@ const actions = {
   },
 
   async chargerEmails(id, { premierChargement = false } = {}) {
+    // Un seul chargement à la fois par catégorie.
+    if (vue.enChargement.has(id)) {
+      dessiner({ ecranPrecedent: etat.ecran });
+      return;
+    }
+    const vueDeDepart = vue;
     const categorie = etat.analyse.categories.find((c) => c.id === id);
     const dejaCharges = new Set((vue.charges.get(id) ?? []).map((email) => email.id));
     const suivants = [...categorie.poidsParId.keys()].filter((emailId) => !dejaCharges.has(emailId)).slice(0, PAS_LISTE);
@@ -130,6 +145,8 @@ const actions = {
     } catch {
       vue.erreurListe = id;
     }
+    // Une nouvelle analyse a commencé entre-temps : ce résultat ne la concerne pas.
+    if (vue !== vueDeDepart) return;
     vue.enChargement.delete(id);
     if (etat.ecran === "choix") {
       // À l'ouverture, le focus reste sur le bouton « Voir ». Après « Afficher
@@ -172,22 +189,34 @@ const actions = {
     const analyse = etat.analyse;
     const choisies = [...etat.coches];
     appliquer({ type: "NETTOYAGE_DEMARRE" });
+    if (etat.ecran !== "nettoyage") return;
     const bilan = await nettoyer(analyse, choisies, fournisseur, {
       signal: controleur.signal,
-      surProgression: ({ fait, total }) => appliquer({ type: "PROGRESSION", fait, total, libelle: "" }),
+      surProgression: ({ fait, total }) => {
+        appliquer({ type: "PROGRESSION", fait, total, libelle: "" });
+        annoncer(TEXTES.nettoyage.avancement(formaterNombre(fait), formaterNombre(total)));
+      },
     });
     appliquer({ type: "NETTOYAGE_TERMINE", bilan });
+    if (etat.ecran !== "bilan") return;
     const total = bilan.categories.reduce((somme, categorie) => somme + categorie.nombre, 0);
     annoncer(TEXTES.bilan.total(formaterNombre(total)));
   },
 
   async annulerNettoyage() {
+    if (annulationEnCours) return;
+    annulationEnCours = true;
     try {
-      await annuler(etat.bilan, fournisseur);
-      appliquer({ type: "ANNULATION_TERMINEE" }, { focusDeRepli: "recommencer" });
-      annoncer(TEXTES.bilan.annule);
+      const resultat = await annuler(etat.bilan, fournisseur);
+      appliquer(
+        { type: "ANNULATION_TERMINEE", echecs: resultat.echecs.length, message: TEXTES.erreurs.annulation },
+        { focusDeRepli: "recommencer" },
+      );
+      annoncer(etat.annule ? TEXTES.bilan.annule : TEXTES.erreurs.annulation);
     } catch {
       appliquer({ type: "ERREUR", message: TEXTES.erreurs.annulation });
+    } finally {
+      annulationEnCours = false;
     }
   },
 
@@ -198,7 +227,10 @@ const actions = {
 };
 
 // « Précédent » du navigateur : retour à l'accueil, sans relancer d'opération.
-window.addEventListener("popstate", () => actions.retourAccueil());
+window.addEventListener("popstate", () => {
+  entreeHistorique = false;
+  actions.retourAccueil();
+});
 
 // Premier affichage : le focus reste où le navigateur l'a mis.
 dessiner({ ecranPrecedent: etat.ecran });
