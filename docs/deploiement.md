@@ -59,7 +59,7 @@ Matomo, installé sur le même serveur, reçoit le journal de Nginx. Les pages n
 |---|---|
 | Site dans Matomo | « Boîte Nette », identifiant 20 |
 | Compte d'import | `boitenette-importer`, droit d'écriture sur ce seul site |
-| Jeton | `/etc/boitenette-matomo-import.env`, lisible par root seul |
+| Jeton | `/etc/boitenette-matomo-import.env` (root seul) et `/etc/boitenette-matomo-auth.ini` (root et groupe de Matomo) |
 | Script d'import | `/usr/local/sbin/boitenette-matomo-import.sh`, propriété de root |
 | Planification | `/etc/cron.d/boitenette-matomo-import`, toutes les 15 minutes |
 | Trace des imports | `/var/log/boitenette-matomo-import.log`, huit semaines |
@@ -73,7 +73,7 @@ scp infra/matomo-installer.sh ovh-rise:scripts/boitenette-matomo-installer.sh
 ssh ovh-rise 'sudo /bin/bash ~/scripts/boitenette-matomo-installer.sh'
 ```
 
-Le script garde le site et le jeton s'ils existent déjà. N'affichez jamais le contenu du fichier de jeton dans un diagnostic.
+Le script garde le site et le jeton s'ils existent déjà. L'import exécute le code de Matomo sous le compte de Matomo, jamais en root, et lit le jeton dans un fichier : il n'apparaît pas dans la liste des processus. N'affichez jamais le contenu du fichier de jeton dans un diagnostic.
 
 Réglages de l'instance Matomo relevés le 20 décembre 2026 : adresse IP tronquée de deux octets, rapports supprimés après 12 mois, purge du détail des visites désactivée. La page « Données personnelles » du site reprend ces valeurs : mettez-la à jour si elles changent.
 

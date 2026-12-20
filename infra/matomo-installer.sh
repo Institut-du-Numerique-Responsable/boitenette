@@ -7,6 +7,7 @@ set -euo pipefail
 depot=$(getent passwd "${SUDO_USER:?À lancer par sudo}" | cut -d: -f6)
 utilisateur_matomo=www-data4
 envfile=/etc/boitenette-matomo-import.env
+auth=/etc/boitenette-matomo-auth.ini
 cron=/etc/cron.d/boitenette-matomo-import
 import=/usr/local/sbin/boitenette-matomo-import.sh
 trace=/var/log/boitenette-matomo-import.log
@@ -40,6 +41,14 @@ else
  printf '%s\n' "$sortie" | grep '^INFO ' || true
  unset sortie jeton
 fi
+
+# Fichier de jeton pour l'import : lisible par root et par le groupe de Matomo, sans plus.
+jeton="$(sed -n 's/^MATOMO_TOKEN=//p' "$envfile")"
+[[ "$jeton" =~ ^[0-9a-f]{32}$ ]] || { echo "Jeton illisible dans $envfile" >&2; exit 2; }
+(umask 077; printf '[auth]\ntoken_auth=%s\n' "$jeton" > "$auth")
+chown "root:$(id -gn "$utilisateur_matomo")" "$auth"
+chmod 640 "$auth"
+unset jeton
 
 cat > "$cron" <<CRON
 # Import du journal boitenette.institutnr.org dans Matomo.
