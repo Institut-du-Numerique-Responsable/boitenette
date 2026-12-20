@@ -6,9 +6,7 @@ import { TEXTES } from "../textes/fr.js";
 import { formaterNombre, formaterPoids } from "../format.js";
 import { nombre, poids } from "../moteur.js";
 import { CATALOGUE } from "../catalogue.js";
-import {
-  MESSAGERIES, bilanDeclare, lienGmail, lienGmailGroupe, lireNombre, rechercheGmail, rechercheGroupee,
-} from "../guide.js";
+import { MESSAGERIES, bilanDeclare, lienGmailGroupe, lireNombre, rechercheGroupee } from "../guide.js";
 
 const SITE_DCD = "https://digital-cleanup-day.fr";
 
@@ -20,6 +18,7 @@ function el(balise, attributs = {}, ...enfants) {
     if (valeur === false || valeur === null || valeur === undefined) continue;
     if (nom === "surClic") noeud.addEventListener("click", valeur);
     else if (nom === "surChangement") noeud.addEventListener("change", valeur);
+    else if (nom === "surSaisie") noeud.addEventListener("input", valeur);
     else if (valeur === true) noeud.setAttribute(nom, "");
     else noeud.setAttribute(nom, valeur);
   }
@@ -88,15 +87,7 @@ export function rendreAccueil(etat, vue, actions) {
   return el("div", { class: "ecran" },
     titre(t.titre),
     etat.erreur && el("p", { class: "alerte", role: "alert" }, etat.erreur),
-    el("p", {}, t.chapeau),
-    el("h2", {}, t.titreInutile),
-    el("p", {}, t.inutile),
-    el("ul", {}, t.types.map(([nom, regle]) => el("li", {}, el("strong", {}, nom), ` ${regle}`))),
-    el("p", {}, t.jamais),
-    el("h2", {}, t.titreChoix),
-    t.choix.map((texte) => el("p", {}, texte)),
-    el("p", { id: "aide-guider", class: "avis" }, t.avisGuide),
-    actions.gmailDisponible && el("p", { id: "aide-connecter", class: "aide" }, t.autorisation),
+    el("p", { class: "chapeau" }, t.chapeau),
     el("p", { class: "actions" },
       el("button", {
         id: "guider", type: "button", class: "principal", "aria-describedby": "aide-guider", surClic: actions.ouvrirGuide,
@@ -104,6 +95,17 @@ export function rendreAccueil(etat, vue, actions) {
       actions.gmailDisponible && el("button", {
         id: "connecter", type: "button", "aria-describedby": "aide-connecter", surClic: actions.connecter,
       }, t.connecter)),
+    el("p", { id: "aide-guider", class: "aide" }, t.avisGuide),
+    actions.gmailDisponible && el("p", { id: "aide-connecter", class: "aide" }, t.autorisation),
+    el("div", { class: "colonnes" },
+      el("div", {},
+        el("h2", {}, t.titreInutile),
+        el("p", {}, t.inutile),
+        el("ul", {}, t.types.map(([nom, regle]) => el("li", {}, el("strong", {}, nom), ` ${regle}`))),
+        el("p", {}, t.jamais)),
+      el("div", {},
+        el("h2", {}, t.titreChoix),
+        t.choix.map((texte) => el("p", {}, texte)))),
   );
 }
 
@@ -111,99 +113,76 @@ export function rendreAccueil(etat, vue, actions) {
 // frappe : l'état les reçoit au changement de messagerie et au bilan.
 export function lireNombresDeclares() {
   const declare = {};
-  for (const id of [...CATALOGUE.categories.map((categorie) => categorie.id), "groupe"]) {
-    const champ = document.getElementById(`nombre-${id}`);
-    if (champ) declare[id] = lireNombre(champ.value);
+  for (const categorie of CATALOGUE.categories) {
+    const champ = document.getElementById(`nombre-${categorie.id}`);
+    if (champ) declare[categorie.id] = lireNombre(champ.value);
   }
   return declare;
 }
 
-function champNombre(etat, id, libelle) {
+function texteDirect(declare) {
   const t = TEXTES.guide;
-  return [
-    el("p", { class: "saisie" },
-      el("label", { for: `nombre-${id}` }, t.nombre),
-      el("input", {
-        id: `nombre-${id}`, type: "text", inputmode: "numeric", autocomplete: "off", size: "8",
-        "aria-label": t.nombreDe(libelle), "aria-describedby": `aide-nombre-${id}`,
-        value: etat.declare[id] ? String(etat.declare[id]) : "",
-      })),
-    el("p", { id: `aide-nombre-${id}`, class: "aide" }, t.nombreAide),
-  ];
+  const bilan = bilanDeclare(CATALOGUE, declare);
+  return bilan.nombre > 0 ? t.direct(formaterNombre(bilan.nombre), formaterPoids(bilan.poids)) : t.directVide;
 }
 
-function boutonCopier(id, texte, libelle, libelleAccessible, actions) {
-  return el("button", {
-    id, type: "button", class: "discret", "aria-label": libelleAccessible,
-    surClic: (evenement) => actions.copier(texte(), evenement.currentTarget),
-  }, libelle);
+function typesCoches(vue) {
+  return CATALOGUE.categories.filter((categorie) => vue.groupe.has(categorie.id));
 }
 
-// Met à jour le bloc de la recherche groupée sans redessiner l'écran : les
-// nombres déjà saisis restent en place.
-function majGroupe(vue) {
-  const t = TEXTES.guide;
-  const choisies = CATALOGUE.categories.filter((categorie) => vue.groupe.has(categorie.id));
-  const lien = document.getElementById("ouvrir-groupe");
-  const copier = document.getElementById("copier-groupe");
-  const resume = document.getElementById("resume-groupe");
+function rechercheCochee(vue) {
+  const choisies = typesCoches(vue);
+  return choisies.length > 0 ? rechercheGroupee(choisies.map((categorie) => categorie.criteres)) : "";
+}
+
+// Met à jour le lien vers Gmail sans redessiner l'écran : les nombres déjà
+// saisis restent en place.
+function majSelection(vue) {
+  const t = TEXTES.guide.gmail;
+  const choisies = typesCoches(vue);
+  const lien = document.getElementById("ouvrir-gmail");
+  const copier = document.getElementById("copier-recherche");
+  const resume = document.getElementById("resume-selection");
   if (!lien || !copier || !resume) return;
   lien.hidden = choisies.length === 0;
   copier.hidden = choisies.length === 0;
   if (choisies.length > 0) lien.href = lienGmailGroupe(choisies.map((categorie) => categorie.criteres));
   else lien.removeAttribute("href");
-  resume.textContent = choisies.length > 0
-    ? t.groupeChoix(choisies.map((categorie) => libelleDe(categorie.id)).join(", "))
-    : t.groupeVide;
+  resume.textContent = choisies.length > 0 ? t.selection(choisies.length) : t.aucun;
 }
 
-function rechercheDuGroupe(vue) {
-  const choisies = CATALOGUE.categories.filter((categorie) => vue.groupe.has(categorie.id));
-  return choisies.length > 0 ? rechercheGroupee(choisies.map((categorie) => categorie.criteres)) : "";
-}
-
-function carteGmail(etat, vue, actions, categorie) {
+function ligneType(etat, vue, categorie, gmail) {
   const t = TEXTES.guide;
   const libelle = libelleDe(categorie.id);
-  const recherche = rechercheGmail(categorie.criteres);
-  return el("section", { class: "type", "aria-labelledby": `type-${categorie.id}` },
-    el("h2", { id: `type-${categorie.id}` }, libelle),
-    el("p", { class: "regle" }, TEXTES.categories[categorie.id].regle),
-    el("p", { class: "actions" },
-      el("a", {
-        id: `ouvrir-${categorie.id}`, class: "bouton", href: lienGmail(categorie.criteres),
-        target: "_blank", rel: "noopener noreferrer", "aria-label": t.ouvrirDe(libelle),
-      }, t.ouvrir),
-      boutonCopier(`copier-${categorie.id}`, () => recherche, t.copier, t.copierDe(libelle), actions)),
-    el("p", { class: "aide" }, t.recherche, " ", el("code", { class: "recherche" }, recherche)),
-    el("p", { class: "case" },
+  const nom = [
+    el("span", { class: "libelle" }, libelle),
+    el("span", { class: "regle" }, TEXTES.categories[categorie.id].regle),
+  ];
+  return el("tr", {},
+    el("th", { scope: "row" }, gmail
+      ? el("span", { class: "case" },
+        el("input", {
+          id: `cocher-${categorie.id}`, type: "checkbox", checked: vue.groupe.has(categorie.id),
+          "aria-label": t.cocher(libelle),
+          surChangement: (evenement) => {
+            if (evenement.currentTarget.checked) vue.groupe.add(categorie.id);
+            else vue.groupe.delete(categorie.id);
+            majSelection(vue);
+          },
+        }),
+        el("label", { for: `cocher-${categorie.id}` }, nom))
+      : nom),
+    !gmail && el("td", { class: "mots" }, t.autre.types[categorie.id]),
+    el("td", { class: "chiffre" },
       el("input", {
-        id: `grouper-${categorie.id}`, type: "checkbox", checked: vue.groupe.has(categorie.id),
-        "aria-label": t.grouperDe(libelle),
-        surChangement: (evenement) => {
-          if (evenement.currentTarget.checked) vue.groupe.add(categorie.id);
-          else vue.groupe.delete(categorie.id);
-          majGroupe(vue);
+        id: `nombre-${categorie.id}`, class: "nombre", type: "text", inputmode: "numeric", autocomplete: "off", size: "5",
+        "aria-label": t.nombreDe(libelle),
+        value: etat.declare[categorie.id] ? String(etat.declare[categorie.id]) : "",
+        surSaisie: () => {
+          const direct = document.getElementById("bilan-direct");
+          if (direct) direct.textContent = texteDirect({ ...etat.declare, ...lireNombresDeclares() });
         },
-      }),
-      el("label", { for: `grouper-${categorie.id}` }, t.grouper)),
-    champNombre(etat, categorie.id, libelle),
-  );
-}
-
-function carteAutre(etat, actions, categorie) {
-  const t = TEXTES.guide;
-  const libelle = libelleDe(categorie.id);
-  const type = t.autre.types[categorie.id];
-  return el("section", { class: "type", "aria-labelledby": `type-${categorie.id}` },
-    el("h2", { id: `type-${categorie.id}` }, libelle),
-    el("p", { class: "regle" }, TEXTES.categories[categorie.id].regle),
-    type.mots.length > 0 && el("p", { class: "actions mots" },
-      el("span", {}, t.autre.mots),
-      type.mots.map((mot, rang) => boutonCopier(
-        `copier-${categorie.id}-${rang}`, () => mot, mot, t.autre.copierMot(mot), actions))),
-    el("p", {}, type.conseil),
-    champNombre(etat, categorie.id, libelle),
+      })),
   );
 }
 
@@ -212,47 +191,56 @@ export function rendreGuide(etat, vue, actions) {
   const messagerie = MESSAGERIES.find((m) => m.id === etat.messagerie) ?? MESSAGERIES[0];
   const gmail = messagerie.id === "gmail";
   const propre = gmail ? t.gmail : t.autre;
-  const choisies = CATALOGUE.categories.filter((categorie) => vue.groupe.has(categorie.id));
-  return el("div", { class: "ecran" },
+  const choisies = typesCoches(vue);
+  return el("div", { class: "ecran large" },
     titre(t.titre),
-    el("p", { class: "saisie" },
-      el("label", { for: "messagerie" }, t.messagerie),
-      el("select", {
-        id: "messagerie",
-        surChangement: (evenement) => actions.choisirMessagerie(evenement.currentTarget.value),
-      }, MESSAGERIES.map((m) => el("option", { value: m.id, selected: m.id === messagerie.id }, m.nom)))),
-    el("p", {}, gmail ? propre.chapeau : (messagerie.adresse ? propre.chapeau(messagerie.nom) : propre.chapeauSansNom)),
-    !gmail && messagerie.adresse && el("p", { class: "actions" },
-      el("a", {
-        id: "ouvrir-messagerie", class: "bouton", href: messagerie.adresse, target: "_blank", rel: "noopener noreferrer",
-      }, propre.ouvrir(messagerie.nom))),
-    el("h2", {}, propre.titreEtapes),
-    el("ol", {}, propre.etapes.map((etape) => el("li", {}, etape))),
-    CATALOGUE.categories.map((categorie) => (gmail
-      ? carteGmail(etat, vue, actions, categorie)
-      : carteAutre(etat, actions, categorie))),
-    gmail && el("section", { class: "type", "aria-labelledby": "titre-groupe" },
-      el("h2", { id: "titre-groupe" }, t.titreGroupe),
-      el("p", {}, t.groupe),
-      el("p", { id: "resume-groupe", class: "regle", "aria-live": "polite" },
-        choisies.length > 0 ? t.groupeChoix(choisies.map((categorie) => libelleDe(categorie.id)).join(", ")) : t.groupeVide),
-      el("p", { class: "actions" },
-        el("a", {
-          id: "ouvrir-groupe", class: "bouton", target: "_blank", rel: "noopener noreferrer",
-          hidden: choisies.length === 0,
-          href: choisies.length > 0 ? lienGmailGroupe(choisies.map((categorie) => categorie.criteres)) : null,
-        }, t.ouvrirGroupe),
-        el("button", {
-          id: "copier-groupe", type: "button", class: "discret", hidden: choisies.length === 0,
-          surClic: (evenement) => actions.copier(rechercheDuGroupe(vue), evenement.currentTarget),
-        }, t.copierGroupe)),
-      champNombre(etat, "groupe", libelleDe("groupe"))),
-    gmail && el("p", { class: "aide" }, t.plusieursComptes),
-    el("p", {}, t.logiciel, el("a", { href: `${SITE_DCD}/guides/e-mails/` }, t.logicielLien), "."),
-    etat.erreur && el("p", { id: "erreur-guide", class: "alerte", role: "alert" }, etat.erreur),
-    el("p", { class: "actions" },
-      el("button", { id: "voir-bilan", type: "button", class: "principal", surClic: actions.voirBilanGuide }, t.bilan),
-      el("button", { id: "recommencer", type: "button", surClic: actions.retourAccueil }, t.recommencer)),
+    el("div", { class: "guide" },
+      el("div", { class: "guide-principal" },
+        el("p", { class: "saisie" },
+          el("label", { for: "messagerie" }, t.messagerie),
+          el("select", {
+            id: "messagerie",
+            surChangement: (evenement) => actions.choisirMessagerie(evenement.currentTarget.value),
+          }, MESSAGERIES.map((m) => el("option", { value: m.id, selected: m.id === messagerie.id }, m.nom)))),
+        el("p", {}, gmail ? propre.chapeau : (messagerie.adresse ? propre.chapeau(messagerie.nom) : propre.chapeauSansNom)),
+        el("table", { class: "categories types" },
+          el("thead", {}, el("tr", {},
+            el("th", { scope: "col" }, t.colonneType),
+            !gmail && el("th", { scope: "col" }, t.colonneMots),
+            el("th", { scope: "col", class: "chiffre" }, t.colonneNombre))),
+          el("tbody", {}, CATALOGUE.categories.map((categorie) => ligneType(etat, vue, categorie, gmail)))),
+        gmail
+          ? [
+            el("p", { id: "resume-selection", class: "selection", "aria-live": "polite" },
+              choisies.length > 0 ? propre.selection(choisies.length) : propre.aucun),
+            el("p", { class: "actions" },
+              el("a", {
+                id: "ouvrir-gmail", class: "bouton principal", target: "_blank", rel: "noopener noreferrer",
+                hidden: choisies.length === 0,
+                href: choisies.length > 0 ? lienGmailGroupe(choisies.map((categorie) => categorie.criteres)) : null,
+              }, propre.ouvrir, " ", el("span", { class: "invisible" }, t.nouvelOnglet)),
+              el("button", {
+                id: "copier-recherche", type: "button", hidden: choisies.length === 0,
+                surClic: (evenement) => actions.copier(rechercheCochee(vue), evenement.currentTarget),
+              }, propre.copier)),
+          ]
+          : messagerie.adresse && el("p", { class: "actions" },
+            el("a", {
+              id: "ouvrir-messagerie", class: "bouton principal", href: messagerie.adresse,
+              target: "_blank", rel: "noopener noreferrer",
+            }, propre.ouvrir(messagerie.nom), " ", el("span", { class: "invisible" }, t.nouvelOnglet))),
+        el("p", { class: "aide" }, t.aNoter, gmail && ` ${propre.note}`)),
+      el("aside", { class: "guide-aide", "aria-labelledby": "titre-etapes" },
+        el("h2", { id: "titre-etapes" }, t.titreEtapes),
+        el("ol", {}, propre.etapes.map((etape) => el("li", {}, etape))),
+        gmail && el("p", { class: "aide" }, propre.comptes),
+        el("h2", { id: "titre-direct" }, t.titreDirect),
+        el("p", { id: "bilan-direct", class: "direct", "aria-live": "polite" }, texteDirect(etat.declare)),
+        etat.erreur && el("p", { id: "erreur-guide", class: "alerte", role: "alert" }, etat.erreur),
+        el("p", { class: "actions" },
+          el("button", { id: "voir-bilan", type: "button", surClic: actions.voirBilanGuide }, t.bilan),
+          el("button", { id: "recommencer", type: "button", class: "discret", surClic: actions.retourAccueil }, t.recommencer)))),
+    el("p", { class: "aide" }, t.logiciel, el("a", { href: `${SITE_DCD}/guides/e-mails/` }, t.logicielLien), "."),
   );
 }
 
