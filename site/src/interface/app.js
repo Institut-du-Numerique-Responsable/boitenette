@@ -23,7 +23,9 @@ const PAS_LISTE = 25;
 const principal = document.querySelector("main");
 const annonce = document.getElementById("annonce");
 
-let etat = etatDepart();
+// Écran tactile et étroit : un téléphone, à corriger par la personne si besoin.
+const surTelephone = window.matchMedia("(pointer: coarse) and (max-width: 48rem)").matches;
+let etat = etatDepart(surTelephone ? "telephone" : "ordinateur");
 let vue = nouvelleVue();
 let fournisseur = null;
 let controleur = null;
@@ -119,8 +121,15 @@ const actions = {
 
   // Outlook : le lien ouvre la messagerie, ce clic copie la recherche et dit
   // quoi faire ensuite, sur la ligne même.
-  async copierRecherche(texte, zone) {
-    const t = TEXTES.guide.outlook;
+  // Même transition que le changement de messagerie : rien de saisi ne se perd.
+  choisirAppareil(id) {
+    appliquer(
+      { type: "APPAREIL_CHOISI", id, declare: lireNombresDeclares(), mesure: lireMesure() },
+      { focusImpose: "appareil" },
+    );
+  },
+
+  async copierRecherche(texte, zone, t = TEXTES.guide.outlook) {
     try {
       await navigator.clipboard.writeText(texte);
       zone.textContent = t.copieFaite;

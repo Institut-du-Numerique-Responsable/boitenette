@@ -27,6 +27,16 @@ export const MESSAGERIES = [
 
 // Poids moyen d'un email, en octets : l'hypothèse du calculateur du Digital
 // Cleanup Day (75 Ko par email).
+export const APPAREILS = ["ordinateur", "telephone"];
+
+// Vrai quand la personne doit coller la recherche elle-même. Outlook ne sait
+// pas ouvrir une recherche par un lien. Sur téléphone, le lien de Gmail ouvre
+// l'application sans la recherche.
+export function parCopie(messagerie, appareil) {
+  if (messagerie.syntaxe === "outlook") return true;
+  return messagerie.syntaxe === "gmail" && appareil === "telephone";
+}
+
 export const POIDS_MOYEN = 75_000;
 
 const NOMBRE_MAX = 1_000_000;

@@ -211,3 +211,25 @@ test("sans nombre ni mesure valable, le guide reste affiché avec un message", (
   assert.equal(etat.erreur, "rien");
   assert.equal(etat.mesure.avant, "1");
 });
+
+test("sur téléphone, l'outil s'ouvre sur le guide en mode téléphone", () => {
+  assert.equal(etatDepart().appareil, "ordinateur");
+  assert.equal(etatDepart("telephone").appareil, "telephone");
+});
+
+test("changer d'appareil garde la messagerie, les nombres et la mesure", () => {
+  const guide = transition(etatDepart(), { type: "MESSAGERIE_CHOISIE", id: "o365", declare: {} });
+  const mesure = { avant: "12", apres: "11", unite: "Go" };
+  const etat = transition(guide, { type: "APPAREIL_CHOISI", id: "telephone", declare: { publicites: 7 }, mesure });
+  assert.equal(etat.appareil, "telephone");
+  assert.equal(etat.messagerie, "o365");
+  assert.deepEqual(etat.declare, { publicites: 7 });
+  assert.deepEqual(etat.mesure, mesure);
+  assert.equal(transition(etat, { type: "APPAREIL_CHOISI", id: "montre", declare: {} }), etat);
+});
+
+test("recommencer le guide garde l'appareil", () => {
+  const etat = transition(etatDepart("telephone"), { type: "RETOUR_ACCUEIL" });
+  assert.equal(etat.appareil, "telephone");
+  assert.equal(etat.ecran, "guide");
+});

@@ -7,6 +7,7 @@ import { formaterNombre, formaterPoids } from "../format.js";
 import { nombre, poids } from "../moteur.js";
 import { CATALOGUE } from "../catalogue.js";
 import {
+  APPAREILS, parCopie,
   MESSAGERIES, bilanDeclare, lienGmailGroupe, lireNombre, poidsMesure, rechercheGroupee, rechercheTexte,
 } from "../guide.js";
 
@@ -215,20 +216,26 @@ function majSelection(vue) {
   resume.textContent = choisies.length > 0 ? t.selection(choisies.length) : t.aucun;
 }
 
+// Textes du parcours « copier puis coller » : Outlook, ou Gmail sur téléphone.
+function textesCopie(messagerie) {
+  return messagerie.syntaxe === "gmail" ? TEXTES.guide.gmailTelephone : TEXTES.guide.outlook;
+}
+
 function celluleRecherche(categorie, messagerie, actions) {
   const t = TEXTES.guide;
+  const c = textesCopie(messagerie);
   const recherche = rechercheTexte(messagerie, categorie.criteres, Date.now());
   if (recherche === null) return el("td", { class: "mots" }, t.autre.types[categorie.id]);
-  // Un seul geste : le clic copie la recherche et ouvre Outlook dans un nouvel
+  // Un seul geste : le clic copie la recherche et ouvre la messagerie dans un nouvel
   // onglet. Le texte de la recherche reste replié, il n'aide que les curieux.
   const suite = el("p", { id: `copie-${categorie.id}`, class: "copie", role: "status" });
   return el("td", { class: "recherche" },
     el("a", {
       id: `copier-${categorie.id}`, class: "bouton", href: messagerie.adresse,
       target: "_blank", rel: "noopener noreferrer",
-      "aria-label": `${t.outlook.copierOuvrirDe(libelleDe(categorie.id))} ${t.nouvelOnglet}`,
-      surClic: () => actions.copierRecherche(recherche, suite),
-    }, t.outlook.copierOuvrir),
+      "aria-label": `${c.copierOuvrirDe(libelleDe(categorie.id))} ${t.nouvelOnglet}`,
+      surClic: () => actions.copierRecherche(recherche, suite, c),
+    }, c.copierOuvrir),
     suite,
     el("details", { class: "texte-recherche" },
       el("summary", {}, t.outlook.voirTexte),
@@ -237,7 +244,9 @@ function celluleRecherche(categorie, messagerie, actions) {
 
 function ligneType(etat, vue, categorie, messagerie, actions) {
   const t = TEXTES.guide;
-  const gmail = messagerie.id === "gmail";
+  const copie = parCopie(messagerie, etat.appareil);
+  // Cases à cocher : seulement quand un lien peut réunir plusieurs types.
+  const gmail = messagerie.id === "gmail" && !copie;
   const libelle = libelleDe(categorie.id);
   const nom = [
     el("span", { class: "libelle" }, libelle),
@@ -257,7 +266,9 @@ function ligneType(etat, vue, categorie, messagerie, actions) {
         }),
         el("label", { for: `cocher-${categorie.id}` }, nom))
       : nom),
-    !gmail && celluleRecherche(categorie, messagerie, actions),
+    !gmail && (copie
+      ? celluleRecherche(categorie, messagerie, actions)
+      : el("td", { class: "mots" }, t.autre.types[categorie.id])),
     el("td", { class: "chiffre" },
       el("input", {
         id: `nombre-${categorie.id}`, class: "nombre", type: "text", inputmode: "numeric", autocomplete: "off", size: "5",
@@ -274,9 +285,14 @@ function ligneType(etat, vue, categorie, messagerie, actions) {
 export function rendreGuide(etat, vue, actions) {
   const t = TEXTES.guide;
   const messagerie = MESSAGERIES.find((m) => m.id === etat.messagerie) ?? MESSAGERIES[0];
-  const gmail = messagerie.id === "gmail";
+  const copie = parCopie(messagerie, etat.appareil);
+  const gmailTelephone = messagerie.id === "gmail" && copie;
+  // « gmail » désigne ici le parcours par lien, sur ordinateur.
+  const gmail = messagerie.id === "gmail" && !copie;
   const outlook = messagerie.syntaxe === "outlook";
-  const propre = gmail ? t.gmail : { ...t.autre, ...(outlook ? { etapes: t.outlook.etapes } : {}) };
+  const propre = gmail ? t.gmail
+    : gmailTelephone ? { ...t.autre, etapes: t.gmailTelephone.etapes }
+      : { ...t.autre, ...(outlook ? { etapes: t.outlook.etapes } : {}) };
   const choisies = typesCoches(vue);
   return el("div", { class: "ecran large" },
     titre(t.titre),
@@ -289,14 +305,21 @@ export function rendreGuide(etat, vue, actions) {
             id: "messagerie",
             surChangement: (evenement) => actions.choisirMessagerie(evenement.currentTarget.value),
           }, MESSAGERIES.map((m) => el("option", { value: m.id, selected: m.id === messagerie.id }, m.nom)))),
+        // L'appareil ne change les gestes que pour Gmail.
+        messagerie.id === "gmail" && el("p", { class: "saisie" },
+          el("label", { for: "appareil" }, t.appareil),
+          el("select", {
+            id: "appareil",
+            surChangement: (evenement) => actions.choisirAppareil(evenement.currentTarget.value),
+          }, APPAREILS.map((a) => el("option", { value: a, selected: a === etat.appareil }, t.appareils[a])))),
         el("p", {}, gmail
           ? propre.chapeau
-          : outlook ? t.outlook.chapeau : (messagerie.adresse ? propre.chapeau(messagerie.nom) : propre.chapeauSansNom)),
+          : gmailTelephone ? t.gmailTelephone.chapeau : outlook ? t.outlook.chapeau : (messagerie.adresse ? propre.chapeau(messagerie.nom) : propre.chapeauSansNom)),
         outlook && captureOutlook(),
         el("table", { class: "categories types" },
           el("thead", {}, el("tr", {},
             el("th", { scope: "col" }, t.colonneType),
-            !gmail && el("th", { scope: "col" }, outlook ? t.colonneRecherche : t.colonneMots),
+            !gmail && el("th", { scope: "col" }, copie ? t.colonneRecherche : t.colonneMots),
             el("th", { scope: "col", class: "chiffre" }, t.colonneNombre))),
           el("tbody", {}, CATALOGUE.categories.map((categorie) => ligneType(etat, vue, categorie, messagerie, actions)))),
         gmail
@@ -314,7 +337,7 @@ export function rendreGuide(etat, vue, actions) {
                 surClic: (evenement) => actions.copier(rechercheCochee(vue), evenement.currentTarget),
               }, propre.copier)),
           ]
-          : !outlook && messagerie.adresse && el("p", { class: "actions" },
+          : !copie && messagerie.adresse && el("p", { class: "actions" },
             el("a", {
               id: "ouvrir-messagerie", class: "bouton principal", href: messagerie.adresse,
               target: "_blank", rel: "noopener noreferrer",
@@ -325,6 +348,7 @@ export function rendreGuide(etat, vue, actions) {
         el("ol", {}, propre.etapes.map((etape) => el("li", {}, etape))),
         gmail && el("p", { class: "aide" }, propre.comptes),
         outlook && aideOutlook(),
+        gmailTelephone && t.gmailTelephone.aides.map((aide) => el("p", { class: "aide" }, aide)),
         blocMesure(etat, messagerie),
         el("h2", { id: "titre-direct" }, t.titreDirect),
         el("p", { id: "bilan-direct", class: "direct", "aria-live": "polite" }, texteDirect(etat.declare)),
