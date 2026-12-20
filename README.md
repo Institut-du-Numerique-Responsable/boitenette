@@ -103,6 +103,12 @@ Pour citer le projet, reprenez les informations du fichier [`CITATION.cff`](CITA
 
 > Institut du Numérique Responsable, *Boîte Nette*, logiciel sous licence EUPL-1.2.
 
+### Éléments tiers, hors licence EUPL
+
+- **Logos.** Les logos du Digital Cleanup Day et de l'Institut du Numérique Responsable (`site/images/`) sont des marques. La licence EUPL ne les couvre pas. Si vous réutilisez l'outil pour un autre événement, remplacez-les par les vôtres.
+- **Police Poppins.** Indian Type Foundry publie Poppins sous licence SIL Open Font License 1.1. Le texte de la licence accompagne le fichier dans `site/polices/`.
+- **Charte graphique.** L'interface suit la charte web du Digital Cleanup Day : couleurs, typographie, forme des boutons et des cartes.
+
 ## Nommage
 
 - Nom affiché : **Boîte Nette**

@@ -1,19 +1,38 @@
-/* Boîte Nette : une colonne, des polices du système, aucune image.
-   Le poids est l'élément visuel de la page : une barre par catégorie. */
+/* Boîte Nette, aux couleurs de la charte web du Digital Cleanup Day.
+   Deux familles de teintes (bleu, rouge) et des gris neutres, Poppins 700
+   pour les titres, Arial pour le texte. Une colonne, aucune image.
+
+   Contrastes mesurés (WCAG 2) :
+   - texte #052e45 sur fond #f7f9fb : 13,4
+   - texte secondaire #4a6275 sur #f7f9fb : 6,0
+   - bouton principal, blanc sur #e7639b : 3,2. La charte demande donc un
+     texte gras d'au moins 19 px, seuil du « grand texte » (rapport 3 requis).
+   - le rose #e7639b sur fond clair : 3,0. Il ne sert jamais de couleur de texte. */
+
+@font-face {
+  font-family: "Poppins";
+  font-weight: 700;
+  font-display: swap;
+  src: url("polices/poppins-700.woff2") format("woff2");
+}
 
 :root {
-  --fond: #f2f7fa;
-  --papier: #ffffff;
-  --encre: #10283b;
-  --encre-douce: #45596b;
-  --action: #0a5c8a;
-  --action-foncee: #07415f;
-  --poids: #1f8a7d;
-  --alerte: #8f2a1c;
-  --alerte-fond: #fbeeeb;
-  --trait: #b7c9d6;
-  --titres: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-  --texte: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --dcd-bleu-fonce: #052e45;
+  --dcd-bleu-principal: #3e8ede;
+  --dcd-bleu-clair: #89cbfd;
+  --dcd-bleu-pale: #e8f4fe;
+  --dcd-rouge-fonce: #7d0050;
+  --dcd-rouge-principal: #e11383;
+  --dcd-rose: #e7639b;
+  --dcd-rouge-pale: #ffdef0;
+  --dcd-fond-page: #f7f9fb;
+  --dcd-fond-neutre: #f3f5f7;
+  --dcd-bordure: #d5e2ec;
+  --dcd-texte-secondaire: #4a6275;
+  --dcd-police-titres: "Poppins", "Arial Black", Arial, sans-serif;
+  --dcd-police-texte: Arial, Helvetica, sans-serif;
+  --dcd-arrondi-bouton: 999px;
+  --dcd-arrondi-carte: 20px;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -22,43 +41,97 @@ html { font-size: 100%; }
 
 body {
   margin: 0;
-  background: var(--fond);
-  color: var(--encre);
-  font-family: var(--texte);
+  background: var(--dcd-fond-page);
+  color: var(--dcd-bleu-fonce);
+  font-family: var(--dcd-police-texte);
   font-size: 1.0625rem;
-  line-height: 1.55;
+  line-height: 1.6;
 }
 
-.entete, main, .pied-de-page {
-  max-width: 44rem;
+.largeur {
+  max-width: 46rem;
   margin: 0 auto;
-  padding: 0 1.25rem;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
 }
 
-.entete { padding-top: 1.5rem; }
+/* En-tête et pied : bandeaux bleu foncé, comme sur le site de l'événement. */
+
+.entete {
+  background: var(--dcd-bleu-fonce);
+  color: #ffffff;
+  padding: 1.25rem 0;
+}
 
 .marque {
   margin: 0;
-  font-family: var(--titres);
+  font-family: var(--dcd-police-titres);
   font-size: 1.375rem;
   font-weight: 700;
+  line-height: 1.2;
 }
 
 .origine {
-  margin: 0;
-  color: var(--encre-douce);
+  margin: 0.25rem 0 0;
+  max-width: none;
+  color: var(--dcd-bleu-clair);
   font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.4;
 }
 
-main { padding-top: 2.5rem; padding-bottom: 3rem; }
+.entete-contenu { display: flex; align-items: center; gap: 1rem; }
+
+.logo-dcd { flex: none; display: block; width: auto; height: 4rem; }
+
+main { padding-top: 2.75rem; padding-bottom: 3rem; }
+
+/* Porteur : logo sur fond gris très clair, nom complet en dessous. */
+
+.porteur { padding-bottom: 2.5rem; }
+
+.porteur-titre {
+  margin: 0 0 0.75rem;
+  color: var(--dcd-texte-secondaire);
+  font-size: 0.875rem;
+}
+
+.porteur-case {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 1.5rem;
+  border-radius: 1rem;
+  background: var(--dcd-fond-neutre);
+  border: 1px solid var(--dcd-bordure);
+  color: var(--dcd-bleu-fonce);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.porteur-case:hover { text-decoration: underline; }
+
+.porteur-case img { display: block; width: 9.375rem; height: auto; }
+
+.pied-de-page {
+  background: var(--dcd-bleu-fonce);
+  color: #ffffff;
+  padding: 1.5rem 0;
+  font-size: 0.875rem;
+}
+
+.pied-de-page p { margin: 0; }
+.pied-de-page a { color: var(--dcd-bleu-clair); }
 
 h1 {
   margin: 0 0 1.25rem;
-  font-family: var(--titres);
-  font-size: clamp(1.875rem, 1.3rem + 2.6vw, 2.875rem);
+  font-family: var(--dcd-police-titres);
+  font-size: clamp(1.75rem, 1.3rem + 2.2vw, 2.5rem);
   font-weight: 700;
-  line-height: 1.12;
-  letter-spacing: -0.01em;
+  line-height: 1.15;
 }
 
 /* Le titre reçoit le focus par programme à chaque changement d'écran.
@@ -67,9 +140,9 @@ h1:focus { outline: none; }
 
 p { margin: 0 0 1rem; max-width: 38rem; }
 
-a { color: var(--action); }
+a { color: var(--dcd-bleu-fonce); }
 
-:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--dcd-bleu-principal); outline-offset: 2px; }
 
 .invisible {
   position: absolute;
@@ -84,46 +157,58 @@ a { color: var(--action); }
   position: absolute;
   left: 1rem;
   top: -4rem;
-  padding: 0.5rem 0.75rem;
-  background: var(--papier);
+  padding: 0.5rem 1rem;
+  border-radius: var(--dcd-arrondi-bouton);
+  background: #ffffff;
+  color: var(--dcd-bleu-fonce);
+  font-weight: 700;
 }
 
 .evitement:focus { top: 0.5rem; }
 
-/* Boutons */
+/* Boutons : coins entièrement arrondis, 48 px de haut. */
 
 button {
-  font: inherit;
-  min-height: 2.75rem;
-  padding: 0.5rem 1rem;
-  border: 2px solid var(--action);
-  border-radius: 0.375rem;
-  background: var(--papier);
-  color: var(--action-foncee);
+  min-height: 3rem;
+  padding: 0.5rem 1.5rem;
+  border: 2px solid var(--dcd-bleu-fonce);
+  border-radius: var(--dcd-arrondi-bouton);
+  background: #ffffff;
+  color: var(--dcd-bleu-fonce);
+  font-family: var(--dcd-police-texte);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
   cursor: pointer;
 }
 
-button:hover { background: #e3eff6; }
+button:hover { background: var(--dcd-bleu-pale); }
 
 button.principal {
-  background: var(--action);
+  padding: 0.5rem 1.75rem;
+  border-color: var(--dcd-rose);
+  background: var(--dcd-rose);
   color: #ffffff;
-  font-weight: 600;
+  font-size: 1.1875rem;
 }
 
-button.principal:hover { background: var(--action-foncee); }
+button.principal:hover {
+  border-color: var(--dcd-rouge-principal);
+  background: var(--dcd-rouge-principal);
+}
 
-button[aria-disabled="true"] {
-  border-color: var(--trait);
-  background: #dfe8ee;
-  color: var(--encre-douce);
+button[aria-disabled="true"],
+button[aria-disabled="true"]:hover {
+  border-color: var(--dcd-bordure);
+  background: var(--dcd-fond-neutre);
+  color: var(--dcd-texte-secondaire);
   cursor: not-allowed;
 }
 
 button.discret {
-  min-height: 2.25rem;
-  padding: 0.25rem 0.625rem;
-  border-width: 1px;
+  min-height: 2.5rem;
+  padding: 0.25rem 1rem;
+  border-color: var(--dcd-texte-secondaire);
   font-size: 0.9375rem;
 }
 
@@ -132,23 +217,24 @@ button.discret {
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: 1.5rem;
+  max-width: none;
 }
 
 /* Messages */
 
 .avis, .alerte {
-  padding: 0.75rem 1rem;
-  border-left: 4px solid var(--poids);
-  background: var(--papier);
+  padding: 0.875rem 1.25rem;
+  border-radius: 1rem;
+  background: var(--dcd-bleu-pale);
 }
 
 .alerte {
-  border-left-color: var(--alerte);
-  background: var(--alerte-fond);
-  color: var(--alerte);
+  background: var(--dcd-rouge-pale);
+  color: var(--dcd-rouge-fonce);
+  font-weight: 700;
 }
 
-.aide, .etape { color: var(--encre-douce); font-size: 0.9375rem; }
+.aide, .etape { color: var(--dcd-texte-secondaire); font-size: 0.9375rem; }
 
 /* Progression */
 
@@ -158,62 +244,80 @@ progress {
   max-width: 38rem;
   height: 0.875rem;
   margin: 1.5rem 0 0.5rem;
-  accent-color: var(--poids);
+  accent-color: var(--dcd-bleu-principal);
 }
 
-/* Tableau des catégories */
+/* Tableau des catégories : une carte blanche, bordure fine, sans ombre. */
 
 .categories {
   width: 100%;
   margin: 1.5rem 0;
-  border-collapse: collapse;
-  background: var(--papier);
+  border: 1px solid var(--dcd-bordure);
+  border-radius: var(--dcd-arrondi-carte);
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  background: #ffffff;
   font-variant-numeric: tabular-nums;
 }
 
 .categories th, .categories td {
-  padding: 0.875rem 0.75rem;
-  border-bottom: 1px solid var(--trait);
+  padding: 1rem 1rem;
+  border-bottom: 1px solid var(--dcd-bordure);
   text-align: left;
   vertical-align: top;
 }
 
+.categories tbody tr:last-child > th,
+.categories tbody tr:last-child > td,
+.categories tbody tr.categorie:nth-last-child(2) > th,
+.categories tbody tr.categorie:nth-last-child(2) > td { border-bottom: 0; }
+
+.categories tbody tr.zone-emails:last-child:not([hidden]) > td { border-top: 1px solid var(--dcd-bordure); }
+
 .categories thead th {
-  border-bottom: 2px solid var(--encre);
+  background: var(--dcd-bleu-pale);
   font-size: 0.9375rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .categories .chiffre { text-align: right; white-space: nowrap; }
 
 .categories tbody th { font-weight: 400; }
 
-.categorie.vide { color: var(--encre-douce); }
+.categorie.vide { color: var(--dcd-texte-secondaire); }
 
-.case { display: flex; align-items: flex-start; gap: 0.625rem; }
+.case { display: flex; align-items: flex-start; gap: 0.75rem; }
 
 .case input {
   flex: none;
-  width: 1.375rem;
-  height: 1.375rem;
-  margin: 0.125rem 0 0;
-  accent-color: var(--action);
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0.0625rem 0 0;
+  accent-color: var(--dcd-bleu-fonce);
 }
 
-.libelle { display: block; font-weight: 600; }
-.regle { display: block; color: var(--encre-douce); font-size: 0.9375rem; }
+.libelle { display: block; font-weight: 700; }
+.regle { display: block; color: var(--dcd-texte-secondaire); font-size: 0.9375rem; }
 
+/* Le poids, seul élément visuel de la page : une barre par catégorie. */
 .barre {
   height: 0.5rem;
-  margin: 0.625rem 0 0.625rem 2rem;
-  background: #e1ebf1;
+  margin: 0.75rem 0 0.75rem 2.25rem;
+  border-radius: var(--dcd-arrondi-bouton);
+  overflow: hidden;
+  background: var(--dcd-bleu-pale);
 }
 
-.barre-pleine { height: 100%; background: var(--poids); }
+.barre-pleine {
+  height: 100%;
+  border-radius: var(--dcd-arrondi-bouton);
+  background: var(--dcd-bleu-principal);
+}
 
-.categorie .discret { margin-left: 2rem; }
+.categorie .discret { margin-left: 2.25rem; }
 
-.zone-emails td { padding: 0 0.75rem 1rem; background: var(--fond); }
+.zone-emails td { padding: 0 1rem 1rem; background: var(--dcd-fond-page); }
 
 .emails { margin: 0; padding: 0; list-style: none; }
 
@@ -223,59 +327,72 @@ progress {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 1rem;
-  padding: 0.625rem 0;
-  border-bottom: 1px solid var(--trait);
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--dcd-bordure);
 }
 
 .email-texte { flex: 1 1 14rem; min-width: 0; }
 .email-objet { display: block; overflow-wrap: anywhere; }
-.email-details { display: block; color: var(--encre-douce); font-size: 0.875rem; overflow-wrap: anywhere; }
+.email-details { display: block; color: var(--dcd-texte-secondaire); font-size: 0.875rem; overflow-wrap: anywhere; }
 
-.liste-vide { margin: 0.75rem 0 0; color: var(--encre-douce); }
+.liste-vide { margin: 0.75rem 0 0; color: var(--dcd-texte-secondaire); }
 
 .zone-emails .discret { margin-top: 0.75rem; }
 .zone-emails .email .discret { margin-top: 0; }
 
-.notes { max-width: 38rem; padding-left: 1.25rem; color: var(--encre-douce); font-size: 0.9375rem; }
+.notes { max-width: 38rem; padding-left: 1.25rem; color: var(--dcd-texte-secondaire); font-size: 0.9375rem; }
 
-.selection { margin: 1.5rem 0 0; font-weight: 600; }
+.selection { margin: 1.5rem 0 0; font-weight: 700; }
 
 /* Confirmation et bilan */
 
-.question { font-family: var(--titres); font-size: 1.375rem; line-height: 1.3; }
+.question { font-family: var(--dcd-police-titres); font-size: 1.375rem; font-weight: 700; line-height: 1.3; }
 
-.resultat { margin: 0 0 1.5rem; }
+/* Le bilan : le chiffre clé sur une carte bleu foncé. */
+.resultat {
+  max-width: none;
+  margin: 0 0 1.5rem;
+  padding: 1.5rem 1.5rem;
+  border-radius: var(--dcd-arrondi-carte);
+  background: var(--dcd-bleu-fonce);
+  color: #ffffff;
+}
 
 .resultat-nombre {
   display: block;
-  font-family: var(--titres);
-  font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.5rem);
+  font-family: var(--dcd-police-titres);
+  font-size: clamp(1.75rem, 1.2rem + 2.6vw, 2.5rem);
   font-weight: 700;
   line-height: 1.15;
 }
 
-.resultat-poids { display: block; color: var(--poids); font-size: 1.375rem; font-weight: 600; }
-
-.pied-de-page {
-  padding-top: 1.5rem;
-  padding-bottom: 2rem;
-  border-top: 1px solid var(--trait);
-  color: var(--encre-douce);
-  font-size: 0.9375rem;
+.resultat-poids {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--dcd-bleu-clair);
+  font-family: var(--dcd-police-titres);
+  font-size: 1.375rem;
+  font-weight: 700;
 }
 
-/* Écran étroit : colonnes de chiffres à largeur fixe, le poids passe sur deux lignes. */
+/* Écran étroit : marges de 16 px, colonnes de chiffres à largeur fixe,
+   le poids passe sur deux lignes. */
 @media (max-width: 30rem) {
-  .entete, main, .pied-de-page { padding-left: 0.75rem; padding-right: 0.75rem; }
+  .largeur { padding-left: 1rem; padding-right: 1rem; }
+  .origine { font-size: 0.8125rem; }
+  .logo-dcd { height: 3.25rem; }
+  main { padding-top: 2rem; }
   .categories { table-layout: fixed; font-size: 0.9375rem; }
-  .categories th, .categories td { padding: 0.75rem 0.375rem; }
+  .categories th, .categories td { padding: 0.75rem 0.5rem; }
   .categories thead th:nth-child(2), .categories tbody td:nth-child(2) { width: 3.75rem; }
   .categories thead th:nth-child(3), .categories tbody td:nth-child(3) { width: 5.25rem; }
   .categories .chiffre { white-space: normal; }
   .libelle, .regle { overflow-wrap: anywhere; }
   .barre, .categorie .discret { margin-left: 0; }
+  .zone-emails td { padding: 0 0.5rem 0.75rem; }
+  button.principal { padding: 0.5rem 1.25rem; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  button { transition: background-color 120ms ease; }
+  button { transition: background-color 120ms ease, border-color 120ms ease; }
 }

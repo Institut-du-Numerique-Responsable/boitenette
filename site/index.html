@@ -12,11 +12,16 @@
   <a class="evitement" href="#contenu">Aller au contenu</a>
 
   <header class="entete">
-    <p class="marque">Boîte Nette</p>
-    <p class="origine">Un outil de l'Institut du Numérique Responsable pour le Digital Cleanup Day</p>
+    <div class="largeur entete-contenu">
+      <img class="logo-dcd" src="images/logo-dcd-blanc.webp" alt="Digital Cleanup Day" width="83" height="64">
+      <div>
+        <p class="marque">Boîte Nette</p>
+        <p class="origine">L'outil du Digital Cleanup Day pour alléger sa messagerie</p>
+      </div>
+    </div>
   </header>
 
-  <main id="contenu">
+  <main id="contenu" class="largeur">
     <div class="ecran">
       <h1>Allégez votre messagerie</h1>
       <p>Boîte Nette repère les emails dont vous n'avez plus besoin : vieilles publicités, notifications, avis de livraison, invitations passées, pièces jointes volumineuses.</p>
@@ -29,8 +34,18 @@
 
   <p id="annonce" class="invisible" role="status"></p>
 
+  <aside class="porteur largeur" aria-label="Porteur de l'outil">
+    <p class="porteur-titre">Un outil porté par</p>
+    <a class="porteur-case" href="https://institutnr.org">
+      <img src="images/logo-inr.webp" alt="" width="150" height="87" loading="lazy">
+      <span>Institut du Numérique Responsable</span>
+    </a>
+  </aside>
+
   <footer class="pied-de-page">
-    <p>Prototype. Logiciel libre sous licence EUPL-1.2. <a href="https://github.com/Institut-du-Numerique-Responsable/boitenette">Code source</a></p>
+    <div class="largeur">
+      <p>Prototype. Logiciel libre sous licence EUPL-1.2. <a href="https://github.com/Institut-du-Numerique-Responsable/boitenette">Code source</a></p>
+    </div>
   </footer>
 </body>
 </html>
