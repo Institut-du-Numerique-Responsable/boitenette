@@ -9,6 +9,7 @@ L'Institut du Numérique Responsable (INR) développe cet outil pour le Digital 
 | Étape | État |
 |---|---|
 | Parcours sur une boîte fictive, devenu le tutoriel | Fait, en ligne |
+| Parcours sans connexion : recherches ouvertes dans Gmail, suppression par la personne, bilan déclaré | Fait, en ligne. Sans limite d'utilisateurs ni vérification de Google |
 | Fournisseur Gmail et connexion Google | Code écrit et testé sur une fausse API. Inactif tant qu'aucun identifiant Google n'est configuré |
 | Essai sur de vrais comptes Gmail de test | À faire |
 | Dossier de vérification auprès de Google | À faire |
@@ -31,7 +32,7 @@ python3 -m http.server --directory site 8000
 
 Ouvrez `http://localhost:8000`, puis cliquez sur « Analyser la boîte fictive ».
 
-Pour lancer les 78 tests, avec Node.js 20 ou plus :
+Pour lancer les 84 tests, avec Node.js 20 ou plus :
 
 ```bash
 npm test
@@ -102,6 +103,7 @@ Le code n'utilise ni framework ni étape de compilation. Le dossier `site/` se p
 |---|---|
 | `site/src/catalogue.js` | Les catégories, leurs règles et les tranches de taille. Données seules. |
 | `site/src/moteur.js` | Analyse, nettoyage, bilan et annulation. Il ignore tout de la messagerie. |
+| `site/src/guide.js` | Le parcours sans connexion : lien de recherche Gmail, lecture des nombres saisis, bilan déclaré. |
 | `site/src/fournisseurs/demo.js` | La boîte fictive en mémoire, pour le tutoriel et les tests. |
 | `site/src/fournisseurs/gmail.js` | Le fournisseur Gmail : même contrat, par l'API de Gmail. |
 | `site/src/fournisseurs/requete-gmail.js` | La traduction des critères du catalogue en recherche Gmail. |

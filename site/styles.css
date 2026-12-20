@@ -211,7 +211,7 @@ a { color: var(--dcd-bleu-fonce); }
 
 /* Boutons : coins entièrement arrondis, 48 px de haut. */
 
-button {
+button, a.bouton {
   min-height: 3rem;
   padding: 0.5rem 1.5rem;
   border: 2px solid var(--dcd-bleu-fonce);
@@ -225,7 +225,45 @@ button {
   cursor: pointer;
 }
 
-button:hover { background: var(--dcd-bleu-pale); }
+button:hover, a.bouton:hover { background: var(--dcd-bleu-pale); }
+
+/* Lien présenté en bouton : il ouvre Gmail dans un nouvel onglet. */
+a.bouton {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+
+/* Guide sans connexion : une carte par type d'emails. */
+.type {
+  margin: 1.5rem 0;
+  padding: 1.25rem;
+  border: 1px solid var(--dcd-bordure);
+  border-radius: var(--dcd-arrondi-carte);
+  background: #ffffff;
+}
+
+.type h2 { margin-top: 0; }
+.type .actions { margin-top: 1rem; }
+.type p:last-child { margin-bottom: 0; }
+
+.recherche { overflow-wrap: anywhere; font-size: 0.875rem; }
+
+.saisie { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; font-weight: 700; }
+
+.saisie input {
+  min-height: 3rem;
+  box-sizing: border-box;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--dcd-bleu-fonce);
+  border-radius: 0.5rem;
+  font: inherit;
+  font-weight: 400;
+}
+
+.ecran > ol { max-width: 38rem; margin: 0 0 1rem; padding-left: 1.5rem; }
+.ecran > ol > li { margin-bottom: 0.375rem; }
 
 button.principal {
   padding: 0.5rem 1.75rem;

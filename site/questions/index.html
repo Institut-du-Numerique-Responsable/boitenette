@@ -29,10 +29,17 @@
     <p>L'outil ne sait pas ce qui compte pour vous. Il propose, vous décidez.</p>
 
     <h2>Qui choisit ce qui part à la corbeille ?</h2>
-    <p>Vous. L'analyse présente chaque type d'emails sur une ligne, avec une case à cocher, un nombre d'emails et un poids. Aucune case n'est cochée d'avance. Vous cochez les types à nettoyer et vous laissez les autres : cocher les publicités sans toucher aux invitations, par exemple.</p>
+    <p>Vous. L'outil présente chaque type d'emails avec un bouton qui ouvre Gmail sur la recherche correspondante. Vous ouvrez les types à nettoyer et vous laissez les autres : nettoyer les publicités sans toucher aux invitations, par exemple. Dans Gmail, vous supprimez vous-même ce que vous voulez.</p>
+
+    <h2>Comment se passe le nettoyage ?</h2>
+    <p>En quatre gestes par type. Vous cliquez sur « Ouvrir dans Gmail » : Gmail s'ouvre dans un nouvel onglet et liste les emails du type. Vous parcourez la liste. Vous cochez la case située au-dessus de la liste, puis vous acceptez la proposition de Gmail de sélectionner toutes les conversations de la recherche. Vous cliquez sur la corbeille.</p>
+    <p>De retour dans Boîte Nette, vous notez le nombre de conversations que Gmail a déplacées. Le bouton « Voir mon bilan » additionne vos nombres et estime le poids libéré.</p>
+
+    <h2>Pourquoi l'outil ne se connecte-t-il pas à ma boîte ?</h2>
+    <p>Pour que chacun puisse l'utiliser sans rien lui confier. Un outil connecté demande l'autorisation de lire et de déplacer vos emails, et Google limite un tel outil à cent comptes tant qu'il ne l'a pas vérifié. Ici, l'outil prépare les recherches et vous gardez la main dans Gmail.</p>
 
     <h2>L'outil efface-t-il mes emails pour de bon ?</h2>
-    <p>Non. L'outil déplace les emails vers la corbeille de votre messagerie. Vous pouvez les y reprendre pendant 30 jours. Il ne vide jamais la corbeille à votre place.</p>
+    <p>Non. L'outil ne touche à aucun email : c'est vous qui supprimez, dans Gmail. Les emails supprimés vont dans la corbeille de Gmail, où vous pouvez les reprendre pendant 30 jours.</p>
 
     <h2>Quels emails l'outil propose-t-il ?</h2>
     <ul>
@@ -51,28 +58,29 @@
     <p>Les emails marqués d'une étoile, les emails envoyés, les brouillons et ceux que vous avez rangés sous un libellé. Les avis de livraison avec pièce jointe restent aussi en place, pour épargner les factures.</p>
 
     <h2>Puis-je vérifier avant de nettoyer ?</h2>
-    <p>Oui. Le bouton « Voir » liste les emails d'un type, avec l'expéditeur, l'objet, la date et le poids. « Garder cet email » en retire un de la sélection. L'outil demande ensuite une confirmation, avec le nombre d'emails et leur poids.</p>
+    <p>Oui. Gmail affiche la liste des emails avant toute suppression. Vous la parcourez, et vous décochez ce que vous voulez garder. Le tutoriel sur une boîte fictive permet aussi de s'entraîner avant.</p>
 
     <h2>Puis-je revenir en arrière ?</h2>
-    <p>Oui. Le bilan propose un bouton « Annuler », qui remet les emails à leur place. Si vous avez fermé la page, ouvrez la corbeille de votre messagerie : les emails y restent 30 jours.</p>
+    <p>Oui. Juste après la suppression, Gmail affiche un lien « Annuler ». Ensuite, ouvrez la corbeille de Gmail : les emails y restent 30 jours, et vous pouvez les remettre dans la boîte de réception.</p>
 
     <h2>Quand la place est-elle libérée ?</h2>
     <p>Quand vous videz la corbeille, ou au bout de 30 jours. Tant que les emails sont dans la corbeille, ils comptent encore dans votre espace de stockage.</p>
 
     <h2>Pourquoi le poids est-il précédé de « environ » ?</h2>
-    <p>Le nombre d'emails est exact. Le poids est une estimation : l'outil lit la taille exacte des emails de 1 Mo et plus, et range les autres par tranches de taille. Lire la taille de chaque email prendrait près d'une demi-heure pour une boîte de 8 000 emails.</p>
+    <p>Le nombre est celui que vous notez. Le poids est une estimation : l'outil compte 75 Ko par email, l'hypothèse du calculateur du Digital Cleanup Day, et 10 Mo au moins par email volumineux. Gmail compte par conversation : une conversation peut réunir plusieurs emails, le bilan reste donc prudent.</p>
 
     <h2>Pourquoi le bilan ne donne-t-il pas d'équivalent en CO₂ ?</h2>
-    <p>Les chiffres d'émissions par email stocké varient beaucoup d'une étude à l'autre. L'outil affiche ce qu'il mesure : un nombre d'emails et un poids.</p>
+    <p>Les chiffres d'émissions par email stocké varient beaucoup d'une étude à l'autre. L'outil s'en tient à un nombre d'emails et à un poids.</p>
 
     <h2>L'INR peut-il lire mes emails ?</h2>
-    <p>Non. L'outil tourne dans votre navigateur. Le serveur de l'INR envoie la page et ne reçoit ni email, ni mot de passe. La page <a href="../confidentialite/">Données personnelles</a> détaille ce que le serveur enregistre.</p>
+    <p>Non. L'outil tourne dans votre navigateur et n'accède pas à votre boîte. Le serveur de l'INR envoie la page et ne reçoit ni email, ni mot de passe, ni les nombres que vous notez. La page <a href="../confidentialite/">Données personnelles</a> détaille ce que le serveur enregistre.</p>
 
-    <h2>Pourquoi l'outil travaille-t-il sur une boîte fictive ?</h2>
-    <p>Cette version est un prototype. Elle montre le parcours complet sur des emails inventés, sans toucher à une vraie boîte. Avant d'ouvrir la connexion à Gmail au public, l'INR doit faire vérifier l'outil par Google.</p>
+    <h2>À quoi sert la boîte fictive ?</h2>
+    <p>À s'entraîner. Le tutoriel montre un tri automatique sur 9 000 emails inventés, sans toucher à une vraie boîte.</p>
 
-    <h2>Quelles messageries l'outil couvrira-t-il ?</h2>
-    <p>Gmail d'abord, puis Outlook.com et Hotmail. Pour les autres messageries (Orange, Free, Yahoo, iCloud), l'INR prépare des fiches de recherches à copier dans la messagerie.</p>
+    <h2>Et si je n'utilise pas Gmail ?</h2>
+    <p>Les recherches préparées suivent la syntaxe de Gmail. Pour Outlook, Thunderbird et les autres messageries, le guide <a href="https://digital-cleanup-day.fr/guides/e-mails/">Nettoyer ses e-mails</a> du Digital Cleanup Day explique comment trier par taille, par date et par expéditeur. Vous pouvez ensuite noter vos nombres dans Boîte Nette pour obtenir un bilan.</p>
+    <p>Si vous lisez votre compte Gmail dans Thunderbird, Apple Mail ou Outlook, faites le ménage dans Gmail sur le web : votre logiciel suivra.</p>
 
     <h2>Dois-je installer quelque chose ?</h2>
     <p>Non. L'outil est une page web. Il fonctionne dans le navigateur d'un ordinateur ou d'un téléphone.</p>

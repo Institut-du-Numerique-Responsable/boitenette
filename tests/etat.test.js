@@ -151,3 +151,23 @@ test("une erreur de connexion s'affiche sur l'accueil sans changer d'écran", ()
   assert.equal(etat.ecran, "accueil");
   assert.equal(etat.erreur, "fenêtre bloquée");
 });
+
+test("le parcours sans connexion va de l'accueil au guide, puis au bilan déclaré", () => {
+  const guide = transition(etatInitial(), { type: "GUIDE_OUVERT" });
+  assert.equal(guide.ecran, "guide");
+  assert.equal(guide.mode, "guide");
+  const bilan = transition(guide, { type: "BILAN_DECLARE", declare: { publicites: 12 } });
+  assert.equal(bilan.ecran, "bilanGuide");
+  assert.deepEqual(bilan.declare, { publicites: 12 });
+  const retour = transition(bilan, { type: "RETOUR_GUIDE" });
+  assert.equal(retour.ecran, "guide");
+  assert.deepEqual(retour.declare, { publicites: 12 });
+  assert.equal(transition(retour, { type: "RETOUR_ACCUEIL" }).ecran, "accueil");
+});
+
+test("un bilan déclaré sans aucun nombre reste sur le guide avec un message", () => {
+  const guide = transition(etatInitial(), { type: "GUIDE_OUVERT" });
+  const etat = transition(guide, { type: "BILAN_DECLARE", declare: { publicites: 0 }, messageVide: "aucun nombre" });
+  assert.equal(etat.ecran, "guide");
+  assert.equal(etat.erreur, "aucun nombre");
+});

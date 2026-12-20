@@ -7,8 +7,11 @@ import { nombre, retirer } from "./moteur.js";
 export function etatInitial() {
   return {
     ecran: "accueil",
-    // « demo » pour le tutoriel sur la boîte fictive, « gmail » pour une vraie boîte.
+    // « demo » pour le tutoriel sur la boîte fictive, « gmail » pour une boîte
+    // connectée, « guide » pour le parcours sans connexion.
     mode: null,
+    // Nombres d'emails supprimés que la personne déclare, par catégorie.
+    declare: {},
     progression: null,
     analyse: null,
     coches: new Set(),
@@ -29,6 +32,21 @@ export function transition(etat, action) {
     case "ANALYSE_DEMARREE":
       if (etat.ecran !== "accueil") return etat;
       return { ...etatInitial(), ecran: "analyse", mode: action.mode ?? "demo" };
+
+    case "GUIDE_OUVERT":
+      if (etat.ecran !== "accueil") return etat;
+      return { ...etatInitial(), ecran: "guide", mode: "guide" };
+
+    case "BILAN_DECLARE": {
+      if (etat.ecran !== "guide") return etat;
+      const total = Object.values(action.declare).reduce((somme, nombre) => somme + nombre, 0);
+      if (total === 0) return { ...etat, declare: action.declare, erreur: action.messageVide };
+      return { ...etat, ecran: "bilanGuide", declare: action.declare, erreur: null };
+    }
+
+    case "RETOUR_GUIDE":
+      if (etat.ecran !== "bilanGuide") return etat;
+      return { ...etat, ecran: "guide" };
 
     case "PROGRESSION":
       if (etat.ecran !== "analyse" && etat.ecran !== "nettoyage") return etat;

@@ -5,6 +5,10 @@
 import { TEXTES } from "../textes/fr.js";
 import { formaterNombre, formaterPoids } from "../format.js";
 import { nombre, poids } from "../moteur.js";
+import { CATALOGUE } from "../catalogue.js";
+import { bilanDeclare, lienGmail, lireNombre, rechercheGmail } from "../guide.js";
+
+const SITE_DCD = "https://digital-cleanup-day.fr";
 
 const DATE = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" });
 
@@ -89,23 +93,96 @@ export function rendreAccueil(etat, vue, actions) {
     el("p", {}, t.jamais),
     el("h2", {}, t.titreChoix),
     t.choix.map((texte) => el("p", {}, texte)),
-    actions.gmailDisponible
-      ? [
-        el("p", { id: "aide-connecter", class: "avis" }, t.autorisation),
+    el("p", { id: "aide-guider", class: "avis" }, t.avisGuide),
+    actions.gmailDisponible && el("p", { id: "aide-connecter", class: "aide" }, t.autorisation),
+    el("p", { class: "actions" },
+      el("button", {
+        id: "guider", type: "button", class: "principal", "aria-describedby": "aide-guider", surClic: actions.ouvrirGuide,
+      }, t.guider),
+      actions.gmailDisponible && el("button", {
+        id: "connecter", type: "button", "aria-describedby": "aide-connecter", surClic: actions.connecter,
+      }, t.connecter),
+      el("button", {
+        id: "demarrer", type: "button", "aria-describedby": "aide-tutoriel", surClic: actions.demarrerAnalyse,
+      }, t.tutoriel)),
+    el("p", { id: "aide-tutoriel", class: "aide" }, t.avisTutoriel),
+  );
+}
+
+// Lit les nombres saisis dans le guide. L'écran ne se redessine pas à chaque
+// frappe : l'état les reçoit au moment du bilan.
+export function lireNombresDeclares() {
+  const declare = {};
+  for (const categorie of CATALOGUE.categories) {
+    declare[categorie.id] = lireNombre(document.getElementById(`nombre-${categorie.id}`)?.value ?? "");
+  }
+  return declare;
+}
+
+export function rendreGuide(etat, vue, actions) {
+  const t = TEXTES.guide;
+  return el("div", { class: "ecran" },
+    titre(t.titre),
+    el("p", {}, t.chapeau),
+    el("h2", {}, t.titreEtapes),
+    el("ol", {}, t.etapes.map((etape) => el("li", {}, etape))),
+    CATALOGUE.categories.map((categorie) => {
+      const libelle = libelleDe(categorie.id);
+      const recherche = rechercheGmail(categorie.criteres);
+      return el("section", { class: "type", "aria-labelledby": `type-${categorie.id}` },
+        el("h2", { id: `type-${categorie.id}` }, libelle),
+        el("p", { class: "regle" }, TEXTES.categories[categorie.id].regle),
         el("p", { class: "actions" },
+          el("a", {
+            id: `ouvrir-${categorie.id}`, class: "bouton", href: lienGmail(categorie.criteres),
+            target: "_blank", rel: "noopener noreferrer", "aria-label": t.ouvrirDe(libelle),
+          }, t.ouvrir),
           el("button", {
-            id: "connecter", type: "button", class: "principal", "aria-describedby": "aide-connecter", surClic: actions.connecter,
-          }, t.connecter),
-          el("button", {
-            id: "demarrer", type: "button", "aria-describedby": "aide-tutoriel", surClic: actions.demarrerAnalyse,
-          }, t.tutoriel)),
-        el("p", { id: "aide-tutoriel", class: "aide" }, t.avisTutoriel),
-      ]
-      : [
-        el("p", { class: "avis" }, t.avisDemo),
-        el("p", { class: "actions" },
-          el("button", { id: "demarrer", type: "button", class: "principal", surClic: actions.demarrerAnalyse }, t.demarrer)),
-      ],
+            id: `copier-${categorie.id}`, type: "button", class: "discret", "aria-label": t.copierDe(libelle),
+            surClic: (evenement) => actions.copierRecherche(recherche, evenement.currentTarget),
+          }, t.copier)),
+        el("p", { class: "aide" }, t.recherche, " ", el("code", { class: "recherche" }, recherche)),
+        el("p", { class: "saisie" },
+          el("label", { for: `nombre-${categorie.id}` }, t.nombre),
+          el("input", {
+            id: `nombre-${categorie.id}`, type: "text", inputmode: "numeric", autocomplete: "off", size: "8", "aria-label": t.nombreDe(libelle),
+            value: etat.declare[categorie.id] ? String(etat.declare[categorie.id]) : "",
+          })),
+      );
+    }),
+    el("p", { class: "aide" }, t.plusieursComptes),
+    el("h2", {}, t.titreAutres),
+    el("p", {}, t.autres, el("a", { href: `${SITE_DCD}/guides/e-mails/` }, t.autresLien), "."),
+    etat.erreur && el("p", { id: "erreur-guide", class: "alerte", role: "alert" }, etat.erreur),
+    el("p", { class: "actions" },
+      el("button", { id: "voir-bilan", type: "button", class: "principal", surClic: actions.voirBilanGuide }, t.bilan),
+      el("button", { id: "recommencer", type: "button", surClic: actions.retourAccueil }, t.recommencer)),
+  );
+}
+
+export function rendreBilanGuide(etat, vue, actions) {
+  const t = TEXTES.bilanGuide;
+  const bilan = bilanDeclare(CATALOGUE, etat.declare);
+  return el("div", { class: "ecran" },
+    titre(t.titre),
+    el("p", { class: "resultat" },
+      el("span", { class: "resultat-nombre" }, t.total(formaterNombre(bilan.nombre))),
+      el("span", { class: "resultat-poids" }, t.poids(formaterPoids(bilan.poids)))),
+    el("table", { class: "categories" },
+      el("thead", {}, el("tr", {},
+        el("th", { scope: "col" }, t.colonneCategorie),
+        el("th", { scope: "col", class: "chiffre" }, t.colonneNombre),
+        el("th", { scope: "col", class: "chiffre" }, t.colonnePoids))),
+      el("tbody", {}, bilan.categories.map((categorie) => el("tr", {},
+        el("th", { scope: "row" }, libelleDe(categorie.id)),
+        el("td", { class: "chiffre" }, formaterNombre(categorie.nombre)),
+        el("td", { class: "chiffre" }, t.poids(formaterPoids(categorie.poids))))))),
+    el("p", {}, t.methode),
+    el("p", {}, t.corbeille),
+    el("p", { class: "actions" },
+      el("button", { id: "corriger", type: "button", surClic: actions.corrigerGuide }, t.corriger),
+      el("button", { id: "recommencer", type: "button", surClic: actions.retourAccueil }, t.recommencer)),
+    el("p", {}, TEXTES.bilan.suite, el("a", { href: SITE_DCD }, TEXTES.bilan.suiteLien), "."),
   );
 }
 
@@ -320,12 +397,14 @@ export function rendreBilan(etat, vue, actions) {
       }, t.annuler),
       el("button", { id: "recommencer", type: "button", surClic: actions.retourAccueil }, t.recommencer)),
     !etat.annule && bilan.reussis.length > 0 && el("p", { id: "aide-annuler", class: "aide" }, t.annulerAide),
-    el("p", {}, t.suite, el("a", { href: "https://digital-cleanup-day.fr" }, t.suiteLien), "."),
+    el("p", {}, t.suite, el("a", { href: SITE_DCD }, t.suiteLien), "."),
   );
 }
 
 export const ECRANS = {
   accueil: rendreAccueil,
+  guide: rendreGuide,
+  bilanGuide: rendreBilanGuide,
   analyse: rendreAnalyse,
   choix: rendreChoix,
   confirmation: rendreConfirmation,

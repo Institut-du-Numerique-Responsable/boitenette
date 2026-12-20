@@ -1,7 +1,8 @@
 // Application : elle tient l'état unique, appelle le moteur et redessine
-// l'écran. Deux fournisseurs : la boîte fictive du tutoriel, sans réseau, et
-// Gmail quand un identifiant Google est configuré. L'outil n'écrit rien dans
-// le navigateur, et le jeton de Google reste dans cette page.
+// l'écran. Trois parcours : le guide sans connexion, où la personne supprime
+// elle-même dans Gmail ; la boîte fictive du tutoriel, sans réseau ; Gmail
+// connecté, quand un identifiant Google est configuré. L'outil n'écrit rien
+// dans le navigateur, et le jeton de Google reste dans cette page.
 
 import { CATALOGUE } from "../catalogue.js";
 import { analyser, annuler, nettoyer, nombre } from "../moteur.js";
@@ -14,7 +15,8 @@ import { creerFournisseurGmail } from "../fournisseurs/gmail.js";
 import { genererBoiteFictive } from "../fournisseurs/boite-fictive.js";
 import { formaterNombre, formaterPoids } from "../format.js";
 import { TEXTES } from "../textes/fr.js";
-import { ECRANS, mettreAJourProgression, totalCoche } from "./ecrans.js";
+import { bilanDeclare } from "../guide.js";
+import { ECRANS, lireNombresDeclares, mettreAJourProgression, totalCoche } from "./ecrans.js";
 
 const PAS_LISTE = 25;
 
@@ -68,12 +70,56 @@ function appliquer(action, options = {}) {
   else dessiner({ ecranPrecedent, ...options });
 }
 
+// Une entrée d'historique : le bouton « Précédent » ramène à l'accueil.
+// Une seule entrée, même après plusieurs parcours.
+function entrerDansHistorique() {
+  if (entreeHistorique) return;
+  history.pushState({ boitenette: true }, "");
+  entreeHistorique = true;
+}
+
 function estAnnulation(erreur) {
   return erreur?.name === "AbortError";
 }
 
 const actions = {
   gmailDisponible: CONFIG.googleClientId !== "",
+
+  // Guide sans connexion : la personne supprime elle-même dans Gmail.
+  ouvrirGuide() {
+    if (etat.ecran !== "accueil" || connexionEnCours) return;
+    entrerDansHistorique();
+    appliquer({ type: "GUIDE_OUVERT" });
+  },
+
+  async copierRecherche(recherche, bouton) {
+    try {
+      await navigator.clipboard.writeText(recherche);
+      bouton.textContent = TEXTES.guide.copiee;
+      annoncer(TEXTES.guide.copieAnnonce);
+    } catch {
+      bouton.textContent = TEXTES.guide.copieImpossible;
+      annoncer(TEXTES.guide.copieImpossible);
+    }
+  },
+
+  voirBilanGuide() {
+    const declare = lireNombresDeclares();
+    appliquer(
+      { type: "BILAN_DECLARE", declare, messageVide: TEXTES.guide.aucunNombre },
+      { focusDeRepli: "voir-bilan" },
+    );
+    if (etat.ecran !== "bilanGuide") {
+      annoncer(TEXTES.guide.aucunNombre);
+      return;
+    }
+    const bilan = bilanDeclare(CATALOGUE, declare);
+    annoncer(TEXTES.bilanGuide.annonce(formaterNombre(bilan.nombre), formaterPoids(bilan.poids)));
+  },
+
+  corrigerGuide() {
+    appliquer({ type: "RETOUR_GUIDE" });
+  },
 
   // Tutoriel : le même parcours sur une boîte fictive, sans réseau.
   demarrerAnalyse() {
@@ -111,12 +157,7 @@ const actions = {
   async lancerAnalyse(mode) {
     vue = nouvelleVue();
     controleur = new AbortController();
-    // Une entrée d'historique : le bouton « Précédent » ramène à l'accueil.
-    // Une seule entrée, même après plusieurs analyses.
-    if (!entreeHistorique) {
-      history.pushState({ boitenette: true }, "");
-      entreeHistorique = true;
-    }
+    entrerDansHistorique();
     appliquer({ type: "ANALYSE_DEMARREE", mode });
     try {
       const analyse = await analyser(CATALOGUE, fournisseur, {
