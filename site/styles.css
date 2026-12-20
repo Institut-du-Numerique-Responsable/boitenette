@@ -89,6 +89,29 @@ body {
 
 .logo-dcd { flex: none; display: block; width: auto; height: 4rem; }
 
+/* Menu du site de l'événement : l'outil en fait partie. */
+
+.menu-dcd { margin-top: 0.75rem; }
+
+.menu-dcd ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-dcd a {
+  display: inline-block;
+  padding: 0.75rem 0;
+  color: #ffffff;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.menu-dcd a:focus-visible { outline-color: var(--dcd-bleu-clair); }
+
 main { padding-top: 2.75rem; padding-bottom: 3rem; }
 
 /* Porteur : logo sur fond gris très clair, nom complet en dessous. */
