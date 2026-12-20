@@ -4,9 +4,22 @@
 export const TEXTES = {
   accueil: {
     titre: "Allégez votre messagerie",
-    paragraphes: [
-      "Boîte Nette repère les emails dont vous n'avez plus besoin : vieilles publicités, notifications, avis de livraison, invitations passées, pièces jointes volumineuses.",
-      "Vous voyez d'abord ce que l'outil a trouvé. Rien ne part à la corbeille sans votre accord, et rien n'est effacé pour de bon.",
+    chapeau: "Boîte Nette repère les emails inutiles de votre boîte, vous laisse choisir, puis met à la corbeille ce que vous avez coché.",
+    titreInutile: "Ce que l'outil appelle un email inutile",
+    inutile: "Un email qui a fini de servir : son moment est passé, et vous n'aurez plus à le retrouver. L'outil en reconnaît cinq types.",
+    types: [
+      ["Les publicités et lettres d'information", "reçues il y a plus d'un an."],
+      ["Les notifications de réseaux sociaux", "reçues il y a plus de six mois."],
+      ["Les avis de livraison", "(colis expédié, en cours, livré) reçus il y a plus de six mois, sans pièce jointe."],
+      ["Les invitations d'agenda", "reçues il y a plus de six mois : l'événement a eu lieu."],
+      ["Les emails de plus de 10 Mo", "reçus il y a plus d'un an. Une pièce jointe explique presque toujours ce poids."],
+    ],
+    jamais: "L'outil ne propose jamais un email marqué d'une étoile, envoyé par vous, en brouillon ou rangé sous un libellé.",
+    titreChoix: "Vous décidez, type par type",
+    choix: [
+      "L'outil ne sait pas ce qui compte pour vous : il propose, vous décidez. L'analyse affiche chaque type avec son nombre d'emails et son poids, et aucune case n'est cochée d'avance.",
+      "Vous cochez les types à nettoyer et vous laissez les autres. Vous pouvez ouvrir la liste d'un type, la parcourir et garder un email à l'unité.",
+      "Rien ne part à la corbeille sans votre confirmation, et rien n'est effacé pour de bon : les emails restent 30 jours dans la corbeille.",
     ],
     avisDemo: "Ce prototype travaille sur une boîte fictive d'environ 9 000 emails inventés. Il ne se connecte à aucune messagerie.",
     demarrer: "Analyser la boîte fictive",
