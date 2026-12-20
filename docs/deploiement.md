@@ -6,7 +6,7 @@ Nginx sert Boîte Nette en fichiers statiques depuis le serveur OVH Rise de l'IN
 
 | Élément | Valeur |
 |---|---|
-| Adresse prévue | `https://boitenette.institutnr.org/` |
+| Adresse | `https://boitenette.institutnr.org/`, en service depuis le 20 décembre 2026 |
 | Accès opérateur | alias SSH `ovh-rise` |
 | Dossier sur le serveur | `/applis/boitenette` |
 | Version servie | `/applis/boitenette/current`, lien vers `releases/<identifiant>` |
@@ -73,6 +73,8 @@ mv -Tf /applis/boitenette/current-suivant /applis/boitenette/current
 
 ## Ce que la configuration garantit
 
+- **HTTPS imposé.** Le site redirige toute requête HTTP vers HTTPS et envoie l'en-tête HSTS pour un an. Il accepte TLS 1.2 et 1.3. Certbot renouvelle le certificat Let's Encrypt sans intervention.
+- **Isolation.** Aucun autre site ne peut afficher la page dans un cadre ni charger ses fichiers.
 - **Aucun journal des visites.** Le site désactive `access_log`. Nginx écrit les seules erreurs critiques dans `/var/log/nginx/boitenette.error.log`.
 - **Politique de sécurité stricte.** La page charge ses scripts, ses styles, sa police et ses images depuis son propre domaine. Elle ne contacte aucun autre serveur. Le branchement à Gmail ajoutera les domaines de Google.
 - **Hors des moteurs de recherche.** L'en-tête `X-Robots-Tag: noindex` reste en place tant que l'outil est un prototype. Retirez-le à l'ouverture au public.

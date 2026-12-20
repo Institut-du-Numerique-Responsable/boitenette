@@ -16,6 +16,8 @@ L'Institut du Numérique Responsable (INR) développe cet outil pour le Digital 
 
 Le prototype déroule le parcours complet dans le navigateur, sur environ 9 000 emails inventés. Il ne se connecte à aucune messagerie.
 
+Vous pouvez l'essayer en ligne : <https://boitenette.institutnr.org/>.
+
 ## Essayer le prototype
 
 Il vous faut Python 3 pour servir la page. Le projet n'installe aucune dépendance.
