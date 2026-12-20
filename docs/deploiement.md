@@ -75,7 +75,7 @@ ssh ovh-rise 'sudo /bin/bash ~/scripts/boitenette-matomo-installer.sh'
 
 Le script garde le site et le jeton s'ils existent déjà. L'import exécute le code de Matomo sous le compte de Matomo, jamais en root, et lit le jeton dans un fichier : il n'apparaît pas dans la liste des processus. N'affichez jamais le contenu du fichier de jeton dans un diagnostic.
 
-Réglages de l'instance Matomo relevés le 20 décembre 2026 : adresse IP tronquée de deux octets, rapports supprimés après 12 mois, purge du détail des visites désactivée. La page « Données personnelles » du site reprend ces valeurs : mettez-la à jour si elles changent.
+Réglages de l'instance Matomo relevés le 20 décembre 2026 : adresse IP tronquée de deux octets, rapports détaillés supprimés après 12 mois (totaux mensuels et annuels gardés), détail des visites supprimé après 395 jours. Ce dernier réglage, activé le 20 décembre 2026, vaut pour tous les sites de l'instance. Matomo applique la purge par tâche planifiée, au plus tous les 30 jours. La page « Données personnelles » du site reprend ces valeurs : mettez-la à jour si elles changent.
 
 ## Vérifier après une livraison
 
