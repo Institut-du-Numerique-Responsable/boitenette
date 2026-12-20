@@ -1,11 +1,16 @@
 // Application : elle tient l'état unique, appelle le moteur et redessine
-// l'écran. Ce prototype branche le fournisseur de démonstration : il ne
-// contacte aucune messagerie et n'écrit rien dans le navigateur.
+// l'écran. Deux fournisseurs : la boîte fictive du tutoriel, sans réseau, et
+// Gmail quand un identifiant Google est configuré. L'outil n'écrit rien dans
+// le navigateur, et le jeton de Google reste dans cette page.
 
 import { CATALOGUE } from "../catalogue.js";
 import { analyser, annuler, nettoyer, nombre } from "../moteur.js";
 import { etatInitial, transition } from "../etat.js";
+import { CONFIG } from "../config.js";
+import { demanderJeton, retirerAcces } from "../connexion-google.js";
 import { creerFournisseurDemo } from "../fournisseurs/demo.js";
+import { creerFile } from "../fournisseurs/file-appels.js";
+import { creerFournisseurGmail } from "../fournisseurs/gmail.js";
 import { genererBoiteFictive } from "../fournisseurs/boite-fictive.js";
 import { formaterNombre, formaterPoids } from "../format.js";
 import { TEXTES } from "../textes/fr.js";
@@ -22,6 +27,15 @@ let fournisseur = null;
 let controleur = null;
 let entreeHistorique = false;
 let annulationEnCours = false;
+let jeton = null;
+let connexionEnCours = false;
+
+// Retire à l'outil l'autorisation donnée par la personne et oublie le jeton.
+function oublierJeton() {
+  if (!jeton) return;
+  retirerAcces(jeton);
+  jeton = null;
+}
 
 function nouvelleVue() {
   return { ouvertes: new Set(), charges: new Map(), enChargement: new Set(), erreurListe: null, pas: PAS_LISTE };
@@ -59,14 +73,42 @@ function estAnnulation(erreur) {
 }
 
 const actions = {
-  async demarrerAnalyse() {
-    if (etat.ecran !== "accueil") return;
+  gmailDisponible: CONFIG.googleClientId !== "",
+
+  // Tutoriel : le même parcours sur une boîte fictive, sans réseau.
+  demarrerAnalyse() {
+    if (etat.ecran !== "accueil" || connexionEnCours) return;
     const maintenant = Date.now();
     fournisseur = creerFournisseurDemo({
       emails: genererBoiteFictive({ maintenant }),
       maintenant,
       delaiMs: 150,
     });
+    return actions.lancerAnalyse("demo");
+  },
+
+  async connecter() {
+    if (etat.ecran !== "accueil" || connexionEnCours || !actions.gmailDisponible) return;
+    connexionEnCours = true;
+    annoncer(TEXTES.connexion.ouverture);
+    try {
+      oublierJeton();
+      jeton = await demanderJeton(CONFIG.googleClientId);
+    } catch (erreur) {
+      const message = TEXTES.connexion.erreurs[erreur?.code] ?? TEXTES.connexion.erreurs.inconnue;
+      appliquer({ type: "ERREUR", message }, { focusDeRepli: "connecter" });
+      annoncer(message);
+      return;
+    } finally {
+      connexionEnCours = false;
+    }
+    if (etat.ecran !== "accueil") return;
+    const file = creerFile({ jeton: () => jeton });
+    fournisseur = creerFournisseurGmail({ appeler: file.appeler });
+    return actions.lancerAnalyse("gmail");
+  },
+
+  async lancerAnalyse(mode) {
     vue = nouvelleVue();
     controleur = new AbortController();
     // Une entrée d'historique : le bouton « Précédent » ramène à l'accueil.
@@ -75,7 +117,7 @@ const actions = {
       history.pushState({ boitenette: true }, "");
       entreeHistorique = true;
     }
-    appliquer({ type: "ANALYSE_DEMARREE" });
+    appliquer({ type: "ANALYSE_DEMARREE", mode });
     try {
       const analyse = await analyser(CATALOGUE, fournisseur, {
         signal: controleur.signal,
@@ -98,8 +140,16 @@ const actions = {
         ? TEXTES.analyse.terminee(formaterNombre(emails), formaterPoids(octets))
         : TEXTES.choix.rienATrier);
     } catch (erreur) {
-      if (estAnnulation(erreur)) appliquer({ type: "RETOUR_ACCUEIL" });
-      else appliquer({ type: "ERREUR", message: TEXTES.erreurs.analyse });
+      if (estAnnulation(erreur)) {
+        oublierJeton();
+        appliquer({ type: "RETOUR_ACCUEIL" });
+        return;
+      }
+      const message = { "jeton-expire": TEXTES.erreurs.jetonExpire, indisponible: TEXTES.erreurs.indisponible }[erreur?.code]
+        ?? TEXTES.erreurs.analyse;
+      oublierJeton();
+      appliquer({ type: "ERREUR", message });
+      annoncer(message);
     }
   },
 
@@ -222,7 +272,10 @@ const actions = {
 
   retourAccueil() {
     controleur?.abort();
+    const avant = etat;
     appliquer({ type: "RETOUR_ACCUEIL" });
+    // Le retour est refusé pendant un nettoyage : le jeton sert encore.
+    if (etat !== avant || etat.ecran === "accueil") oublierJeton();
   },
 };
 

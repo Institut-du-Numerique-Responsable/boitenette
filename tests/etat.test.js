@@ -136,3 +136,18 @@ test("une annulation incomplète garde le bilan et signale l'erreur", () => {
   assert.equal(complet.annule, true);
   assert.equal(complet.erreur, null);
 });
+
+test("l'analyse retient son mode, tutoriel par défaut, jusqu'au bilan", () => {
+  assert.equal(transition(etatInitial(), { type: "ANALYSE_DEMARREE" }).mode, "demo");
+  const gmail = transition(etatInitial(), { type: "ANALYSE_DEMARREE", mode: "gmail" });
+  assert.equal(gmail.mode, "gmail");
+  const choix = transition(gmail, { type: "ANALYSE_TERMINEE", analyse: { categories: [] } });
+  assert.equal(choix.mode, "gmail");
+  assert.equal(transition(choix, { type: "RETOUR_ACCUEIL" }).mode, null);
+});
+
+test("une erreur de connexion s'affiche sur l'accueil sans changer d'écran", () => {
+  const etat = transition(etatInitial(), { type: "ERREUR", message: "fenêtre bloquée" });
+  assert.equal(etat.ecran, "accueil");
+  assert.equal(etat.erreur, "fenêtre bloquée");
+});

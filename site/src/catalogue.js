@@ -33,7 +33,7 @@ export const CATALOGUE = {
       id: "livraisons",
       criteres: {
         expediteurs: [
-          "colissimo", "chronopost", "laposte", "mondialrelay", "dpd", "dhl", "ups",
+          "colissimo", "chronopost", "mondialrelay", "dpd", "dhl", "ups",
           "fedex", "gls", "relaiscolis", "amazon", "cdiscount", "vinted", "zalando",
         ],
         motsObjet: ["colis", "livraison", "livre", "expedie", "expedition", "suivi"],

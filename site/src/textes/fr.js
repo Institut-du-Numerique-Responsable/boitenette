@@ -10,7 +10,7 @@ export const TEXTES = {
     types: [
       ["Les publicités et lettres d'information", "reçues il y a plus d'un an."],
       ["Les notifications de réseaux sociaux", "reçues il y a plus de six mois."],
-      ["Les avis de livraison", "(colis expédié, en cours, livré) reçus il y a plus de six mois, sans pièce jointe."],
+      ["Les avis de livraison et de suivi de colis", "envoyés par les transporteurs et les marchands (Colissimo, Chronopost, Amazon, Zalando, Vinted, Cdiscount et d'autres), reçus il y a plus de six mois, sans pièce jointe."],
       ["Les invitations d'agenda", "reçues il y a plus de six mois : l'événement a eu lieu."],
       ["Les emails de plus de 10 Mo", "reçus il y a plus d'un an. Une pièce jointe explique presque toujours ce poids."],
     ],
@@ -23,7 +23,23 @@ export const TEXTES = {
     ],
     avisDemo: "Ce prototype travaille sur une boîte fictive d'environ 9 000 emails inventés. Il ne se connecte à aucune messagerie.",
     demarrer: "Analyser la boîte fictive",
+    connecter: "Se connecter avec Google",
+    autorisation: "Google vous demandera d'autoriser Boîte Nette à consulter vos emails et à les déplacer. L'outil lit l'expéditeur, l'objet, la date et la taille des emails proposés, jamais leur contenu. Il n'envoie rien à l'INR et ne peut effacer aucun email pour de bon.",
+    tutoriel: "Essayer d'abord sur une boîte fictive",
+    avisTutoriel: "Le tutoriel déroule le même parcours sur 9 000 emails inventés, sans aucune connexion.",
     sansJavascript: "L'analyse automatique demande JavaScript. Activez-le dans votre navigateur pour essayer l'outil.",
+  },
+
+  connexion: {
+    ouverture: "Ouverture de la fenêtre de connexion de Google.",
+    erreurs: {
+      "script-bloque": "La connexion à Google n'a pas pu se charger. Un bloqueur de contenu l'empêche peut-être. Désactivez-le pour cette page, ou essayez le tutoriel.",
+      "fenetre-bloquee": "Votre navigateur a bloqué la fenêtre de Google. Cliquez de nouveau sur « Se connecter avec Google ».",
+      "fenetre-fermee": "Vous avez fermé la fenêtre de Google avant la fin. Rien n'a changé dans votre boîte.",
+      refus: "Vous n'avez pas donné l'autorisation. Rien n'a changé dans votre boîte.",
+      "autorisation-incomplete": "L'outil a besoin de l'autorisation proposée par Google pour compter vos emails et les déplacer. Recommencez en la laissant cochée.",
+      inconnue: "La connexion à Google a échoué. Recommencez dans un instant.",
+    },
   },
 
   analyse: {
@@ -88,7 +104,8 @@ export const TEXTES = {
     interrompu: (restants) => `Le nettoyage s'est arrêté avant la fin. ${restants} emails restent en place.`,
     echecs: (nombre) => `${nombre} emails n'ont pas pu être déplacés.`,
     corbeille: "Gmail libère la place quand vous videz la corbeille, ou au bout de 30 jours.",
-    corbeilleDemo: "Dans ce prototype, la corbeille est fictive : aucun email réel n'a bougé.",
+    corbeilleDemo: "Dans ce tutoriel, la corbeille est fictive : aucun email réel n'a bougé.",
+    acces: "Quand vous revenez à l'accueil, l'outil retire l'autorisation que vous lui avez donnée.",
     annuler: "Annuler",
     annulerAide: "Annuler sort ces emails de la corbeille et les remet à leur place.",
     annule: "Nettoyage annulé : les emails ont retrouvé leur place.",
@@ -105,6 +122,8 @@ export const TEXTES = {
 
   erreurs: {
     analyse: "L'analyse s'est interrompue. Relancez-la.",
+    jetonExpire: "La connexion à Google a expiré au bout d'une heure. Reconnectez-vous pour reprendre.",
+    indisponible: "Gmail ne répond pas pour l'instant. Rien n'a changé dans votre boîte. Réessayez dans quelques minutes.",
     annulation: "L'annulation est incomplète : des emails sont restés dans la corbeille.",
     liste: "La liste n'a pas pu être chargée.",
   },

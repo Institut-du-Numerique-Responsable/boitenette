@@ -89,9 +89,23 @@ export function rendreAccueil(etat, vue, actions) {
     el("p", {}, t.jamais),
     el("h2", {}, t.titreChoix),
     t.choix.map((texte) => el("p", {}, texte)),
-    el("p", { class: "avis" }, t.avisDemo),
-    el("p", { class: "actions" },
-      el("button", { id: "demarrer", type: "button", class: "principal", surClic: actions.demarrerAnalyse }, t.demarrer)),
+    actions.gmailDisponible
+      ? [
+        el("p", { id: "aide-connecter", class: "avis" }, t.autorisation),
+        el("p", { class: "actions" },
+          el("button", {
+            id: "connecter", type: "button", class: "principal", "aria-describedby": "aide-connecter", surClic: actions.connecter,
+          }, t.connecter),
+          el("button", {
+            id: "demarrer", type: "button", "aria-describedby": "aide-tutoriel", surClic: actions.demarrerAnalyse,
+          }, t.tutoriel)),
+        el("p", { id: "aide-tutoriel", class: "aide" }, t.avisTutoriel),
+      ]
+      : [
+        el("p", { class: "avis" }, t.avisDemo),
+        el("p", { class: "actions" },
+          el("button", { id: "demarrer", type: "button", class: "principal", surClic: actions.demarrerAnalyse }, t.demarrer)),
+      ],
   );
 }
 
@@ -299,7 +313,7 @@ export function rendreBilan(etat, vue, actions) {
         el("td", { class: "chiffre" }, t.poids(formaterPoids(categorie.poids)))))),
     ),
     !etat.annule && el("p", {}, t.corbeille),
-    el("p", { class: "avis" }, t.corbeilleDemo),
+    el("p", { class: "avis" }, etat.mode === "gmail" ? t.acces : t.corbeilleDemo),
     el("p", { class: "actions" },
       !etat.annule && bilan.reussis.length > 0 && el("button", {
         id: "annuler", type: "button", "aria-describedby": "aide-annuler", surClic: actions.annulerNettoyage,

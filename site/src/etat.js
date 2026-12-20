@@ -7,6 +7,8 @@ import { nombre, retirer } from "./moteur.js";
 export function etatInitial() {
   return {
     ecran: "accueil",
+    // « demo » pour le tutoriel sur la boîte fictive, « gmail » pour une vraie boîte.
+    mode: null,
     progression: null,
     analyse: null,
     coches: new Set(),
@@ -26,7 +28,7 @@ export function transition(etat, action) {
   switch (action.type) {
     case "ANALYSE_DEMARREE":
       if (etat.ecran !== "accueil") return etat;
-      return { ...etatInitial(), ecran: "analyse" };
+      return { ...etatInitial(), ecran: "analyse", mode: action.mode ?? "demo" };
 
     case "PROGRESSION":
       if (etat.ecran !== "analyse" && etat.ecran !== "nettoyage") return etat;

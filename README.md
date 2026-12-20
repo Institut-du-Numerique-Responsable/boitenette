@@ -8,8 +8,9 @@ L'Institut du Numérique Responsable (INR) développe cet outil pour le Digital 
 
 | Étape | État |
 |---|---|
-| Prototype sur une boîte fictive | Fait |
-| Branchement à Gmail, sur des comptes de test | À faire |
+| Parcours sur une boîte fictive, devenu le tutoriel | Fait, en ligne |
+| Fournisseur Gmail et connexion Google | Code écrit et testé sur une fausse API. Inactif tant qu'aucun identifiant Google n'est configuré |
+| Essai sur de vrais comptes Gmail de test | À faire |
 | Dossier de vérification auprès de Google | À faire |
 | Ouverture au public | Après la réponse de Google |
 | Outlook.com | Deuxième version |
@@ -30,7 +31,7 @@ python3 -m http.server --directory site 8000
 
 Ouvrez `http://localhost:8000`, puis cliquez sur « Analyser la boîte fictive ».
 
-Pour lancer les 49 tests du moteur, avec Node.js 20 ou plus :
+Pour lancer les 78 tests, avec Node.js 20 ou plus :
 
 ```bash
 npm test
@@ -101,7 +102,12 @@ Le code n'utilise ni framework ni étape de compilation. Le dossier `site/` se p
 |---|---|
 | `site/src/catalogue.js` | Les catégories, leurs règles et les tranches de taille. Données seules. |
 | `site/src/moteur.js` | Analyse, nettoyage, bilan et annulation. Il ignore tout de la messagerie. |
-| `site/src/fournisseurs/demo.js` | La boîte fictive en mémoire. Le fournisseur Gmail suivra le même contrat. |
+| `site/src/fournisseurs/demo.js` | La boîte fictive en mémoire, pour le tutoriel et les tests. |
+| `site/src/fournisseurs/gmail.js` | Le fournisseur Gmail : même contrat, par l'API de Gmail. |
+| `site/src/fournisseurs/requete-gmail.js` | La traduction des critères du catalogue en recherche Gmail. |
+| `site/src/fournisseurs/file-appels.js` | La file des appels : débit sous le quota, nouvelles tentatives. |
+| `site/src/connexion-google.js` | La connexion Google, chargée au clic. |
+| `site/src/config.js` | L'identifiant client Google. Vide : tutoriel seul. |
 | `site/src/etat.js` | L'état unique de l'interface et ses transitions. |
 | `site/src/interface/` | Les six écrans et leur enchaînement. |
 | `site/src/textes/fr.js` | Tous les textes affichés. |
