@@ -320,6 +320,7 @@ export function rendreBilan(etat, vue, actions) {
       }, t.annuler),
       el("button", { id: "recommencer", type: "button", surClic: actions.retourAccueil }, t.recommencer)),
     !etat.annule && bilan.reussis.length > 0 && el("p", { id: "aide-annuler", class: "aide" }, t.annulerAide),
+    el("p", {}, t.suite, el("a", { href: "https://digital-cleanup-day.fr" }, t.suiteLien), "."),
   );
 }
 

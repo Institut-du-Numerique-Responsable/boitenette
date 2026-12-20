@@ -82,6 +82,9 @@ body {
 
 .entete-contenu { display: flex; align-items: center; gap: 1rem; }
 
+.lien-logo { flex: none; display: block; border-radius: 0.5rem; }
+.lien-logo:focus-visible { outline-color: var(--dcd-bleu-clair); }
+
 .logo-dcd { flex: none; display: block; width: auto; height: 4rem; }
 
 main { padding-top: 2.75rem; padding-bottom: 3rem; }

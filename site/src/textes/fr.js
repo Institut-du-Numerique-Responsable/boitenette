@@ -110,6 +110,8 @@ export const TEXTES = {
     annulerAide: "Annuler sort ces emails de la corbeille et les remet à leur place.",
     annule: "Nettoyage annulé : les emails ont retrouvé leur place.",
     recommencer: "Revenir à l'accueil",
+    suite: "D'autres gestes pour alléger votre vie numérique vous attendent sur le site du ",
+    suiteLien: "Digital Cleanup Day",
   },
 
   categories: {
