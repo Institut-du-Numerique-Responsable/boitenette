@@ -22,7 +22,9 @@ garde=2
 
 installer_config() {
  local sauvegarde=''
- [[ -f "$1" ]] || { echo "Configuration absente : $1" >&2; exit 1; }
+ # Un fichier ordinaire, déposé par l'opérateur lui-même : ni lien, ni fichier d'un autre compte.
+ [[ -f "$1" && ! -L "$1" ]] || { echo "Configuration absente ou lien symbolique : $1" >&2; exit 1; }
+ [[ "$(stat -c %U "$1")" == "$SUDO_USER" ]] || { echo "Configuration d'un autre compte : $1" >&2; exit 1; }
  mkdir -p "$base"
  if [[ -f "$config" ]]; then sauvegarde=$base/config-avant.conf; cp "$config" "$sauvegarde"; fi
  cp "$1" "$config"
@@ -41,7 +43,9 @@ publier() {
  [[ -f "$id_fichier" ]] || { echo "Identifiant de release absent : $id_fichier" >&2; exit 2; }
  release=$(head -n 1 "$id_fichier")
  [[ "$release" =~ ^[a-zA-Z0-9-]+$ ]] || { echo 'Identifiant de release invalide' >&2; exit 2; }
- [[ -f "$source/index.html" ]] || { echo "Fichiers absents : $source" >&2; exit 2; }
+ [[ -d "$source" && ! -L "$source" && -f "$source/index.html" ]] || { echo "Fichiers absents : $source" >&2; exit 2; }
+ # Le site ne contient que des dossiers et des fichiers ordinaires : un lien pourrait exposer un fichier du serveur.
+ [[ -z "$(find "$source" ! -type f ! -type d -print -quit)" ]] || { echo 'La release contient un lien ou un fichier spécial' >&2; exit 2; }
  [[ ! -e "$base/releases/$release" ]] || { echo "La release $release existe déjà" >&2; exit 2; }
  mkdir -p "$base/releases/$release"
  cp -a "$source/." "$base/releases/$release/"
