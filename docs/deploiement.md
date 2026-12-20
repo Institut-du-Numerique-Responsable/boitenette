@@ -59,7 +59,7 @@ Matomo, installé sur le même serveur, reçoit le journal de Nginx. Les pages n
 |---|---|
 | Site dans Matomo | « Boîte Nette », identifiant 20 |
 | Compte d'import | `boitenette-importer`, droit d'écriture sur ce seul site |
-| Jeton | `/etc/boitenette-matomo-import.env` (root seul) et `/etc/boitenette-matomo-auth.ini` (root et groupe de Matomo) |
+| Jeton | `/etc/boitenette-matomo-import.env` (root seul) et `/etc/boitenette-matomo-auth.ini` (compte de Matomo seul, lecture seule) |
 | Script d'import | `/usr/local/sbin/boitenette-matomo-import.sh`, propriété de root |
 | Planification | `/etc/cron.d/boitenette-matomo-import`, toutes les 15 minutes |
 | Trace des imports | `/var/log/boitenette-matomo-import.log`, huit semaines |

@@ -42,12 +42,12 @@ else
  unset sortie jeton
 fi
 
-# Fichier de jeton pour l'import : lisible par root et par le groupe de Matomo, sans plus.
+# Fichier de jeton pour l'import : lisible par le seul compte de Matomo, sans partage par groupe.
 jeton="$(sed -n 's/^MATOMO_TOKEN=//p' "$envfile")"
 [[ "$jeton" =~ ^[0-9a-f]{32}$ ]] || { echo "Jeton illisible dans $envfile" >&2; exit 2; }
 (umask 077; printf '[auth]\ntoken_auth=%s\n' "$jeton" > "$auth")
-chown "root:$(id -gn "$utilisateur_matomo")" "$auth"
-chmod 640 "$auth"
+chown "$utilisateur_matomo:root" "$auth"
+chmod 400 "$auth"
 unset jeton
 
 cat > "$cron" <<CRON
