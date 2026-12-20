@@ -1,0 +1,281 @@
+/* Boîte Nette : une colonne, des polices du système, aucune image.
+   Le poids est l'élément visuel de la page : une barre par catégorie. */
+
+:root {
+  --fond: #f2f7fa;
+  --papier: #ffffff;
+  --encre: #10283b;
+  --encre-douce: #45596b;
+  --action: #0a5c8a;
+  --action-foncee: #07415f;
+  --poids: #1f8a7d;
+  --alerte: #8f2a1c;
+  --alerte-fond: #fbeeeb;
+  --trait: #b7c9d6;
+  --titres: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --texte: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { font-size: 100%; }
+
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--encre);
+  font-family: var(--texte);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+.entete, main, .pied-de-page {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.entete { padding-top: 1.5rem; }
+
+.marque {
+  margin: 0;
+  font-family: var(--titres);
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+.origine {
+  margin: 0;
+  color: var(--encre-douce);
+  font-size: 0.9375rem;
+}
+
+main { padding-top: 2.5rem; padding-bottom: 3rem; }
+
+h1 {
+  margin: 0 0 1.25rem;
+  font-family: var(--titres);
+  font-size: clamp(1.875rem, 1.3rem + 2.6vw, 2.875rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+
+/* Le titre reçoit le focus par programme à chaque changement d'écran.
+   Il n'est pas atteignable au clavier : pas de contour. */
+h1:focus { outline: none; }
+
+p { margin: 0 0 1rem; max-width: 38rem; }
+
+a { color: var(--action); }
+
+:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+
+.invisible {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.evitement {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--papier);
+}
+
+.evitement:focus { top: 0.5rem; }
+
+/* Boutons */
+
+button {
+  font: inherit;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--action);
+  border-radius: 0.375rem;
+  background: var(--papier);
+  color: var(--action-foncee);
+  cursor: pointer;
+}
+
+button:hover { background: #e3eff6; }
+
+button.principal {
+  background: var(--action);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+button.principal:hover { background: var(--action-foncee); }
+
+button[aria-disabled="true"] {
+  border-color: var(--trait);
+  background: #dfe8ee;
+  color: var(--encre-douce);
+  cursor: not-allowed;
+}
+
+button.discret {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.625rem;
+  border-width: 1px;
+  font-size: 0.9375rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+/* Messages */
+
+.avis, .alerte {
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--poids);
+  background: var(--papier);
+}
+
+.alerte {
+  border-left-color: var(--alerte);
+  background: var(--alerte-fond);
+  color: var(--alerte);
+}
+
+.aide, .etape { color: var(--encre-douce); font-size: 0.9375rem; }
+
+/* Progression */
+
+progress {
+  display: block;
+  width: 100%;
+  max-width: 38rem;
+  height: 0.875rem;
+  margin: 1.5rem 0 0.5rem;
+  accent-color: var(--poids);
+}
+
+/* Tableau des catégories */
+
+.categories {
+  width: 100%;
+  margin: 1.5rem 0;
+  border-collapse: collapse;
+  background: var(--papier);
+  font-variant-numeric: tabular-nums;
+}
+
+.categories th, .categories td {
+  padding: 0.875rem 0.75rem;
+  border-bottom: 1px solid var(--trait);
+  text-align: left;
+  vertical-align: top;
+}
+
+.categories thead th {
+  border-bottom: 2px solid var(--encre);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.categories .chiffre { text-align: right; white-space: nowrap; }
+
+.categories tbody th { font-weight: 400; }
+
+.categorie.vide { color: var(--encre-douce); }
+
+.case { display: flex; align-items: flex-start; gap: 0.625rem; }
+
+.case input {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin: 0.125rem 0 0;
+  accent-color: var(--action);
+}
+
+.libelle { display: block; font-weight: 600; }
+.regle { display: block; color: var(--encre-douce); font-size: 0.9375rem; }
+
+.barre {
+  height: 0.5rem;
+  margin: 0.625rem 0 0.625rem 2rem;
+  background: #e1ebf1;
+}
+
+.barre-pleine { height: 100%; background: var(--poids); }
+
+.categorie .discret { margin-left: 2rem; }
+
+.zone-emails td { padding: 0 0.75rem 1rem; background: var(--fond); }
+
+.emails { margin: 0; padding: 0; list-style: none; }
+
+.email {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--trait);
+}
+
+.email-texte { flex: 1 1 14rem; min-width: 0; }
+.email-objet { display: block; overflow-wrap: anywhere; }
+.email-details { display: block; color: var(--encre-douce); font-size: 0.875rem; overflow-wrap: anywhere; }
+
+.liste-vide { margin: 0.75rem 0 0; color: var(--encre-douce); }
+
+.zone-emails .discret { margin-top: 0.75rem; }
+.zone-emails .email .discret { margin-top: 0; }
+
+.notes { max-width: 38rem; padding-left: 1.25rem; color: var(--encre-douce); font-size: 0.9375rem; }
+
+.selection { margin: 1.5rem 0 0; font-weight: 600; }
+
+/* Confirmation et bilan */
+
+.question { font-family: var(--titres); font-size: 1.375rem; line-height: 1.3; }
+
+.resultat { margin: 0 0 1.5rem; }
+
+.resultat-nombre {
+  display: block;
+  font-family: var(--titres);
+  font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.resultat-poids { display: block; color: var(--poids); font-size: 1.375rem; font-weight: 600; }
+
+.pied-de-page {
+  padding-top: 1.5rem;
+  padding-bottom: 2rem;
+  border-top: 1px solid var(--trait);
+  color: var(--encre-douce);
+  font-size: 0.9375rem;
+}
+
+/* Écran étroit : colonnes de chiffres à largeur fixe, le poids passe sur deux lignes. */
+@media (max-width: 30rem) {
+  .entete, main, .pied-de-page { padding-left: 0.75rem; padding-right: 0.75rem; }
+  .categories { table-layout: fixed; font-size: 0.9375rem; }
+  .categories th, .categories td { padding: 0.75rem 0.375rem; }
+  .categories thead th:nth-child(2), .categories tbody td:nth-child(2) { width: 3.75rem; }
+  .categories thead th:nth-child(3), .categories tbody td:nth-child(3) { width: 5.25rem; }
+  .categories .chiffre { white-space: normal; }
+  .libelle, .regle { overflow-wrap: anywhere; }
+  .barre, .categorie .discret { margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button { transition: background-color 120ms ease; }
+}

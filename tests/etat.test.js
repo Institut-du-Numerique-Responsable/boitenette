@@ -1,0 +1,112 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { etatInitial, transition } from "../site/src/etat.js";
+import { nombre } from "../site/src/moteur.js";
+
+function analyseDeTest() {
+  return {
+    categories: [
+      { id: "publicites", poidsParId: new Map([["a", 35_000], ["b", 10_000]]), tronque: false },
+      { id: "reseaux", poidsParId: new Map(), tronque: false },
+    ],
+  };
+}
+
+function enchainer(...actions) {
+  return actions.reduce(transition, etatInitial());
+}
+
+function auChoix(...actions) {
+  return enchainer(
+    { type: "ANALYSE_DEMARREE" },
+    { type: "ANALYSE_TERMINEE", analyse: analyseDeTest() },
+    ...actions,
+  );
+}
+
+test("l'état initial est l'accueil, sans analyse ni bilan", () => {
+  const etat = etatInitial();
+  assert.equal(etat.ecran, "accueil");
+  assert.equal(etat.analyse, null);
+  assert.equal(etat.bilan, null);
+  assert.equal(etat.coches.size, 0);
+});
+
+test("aucune catégorie n'est cochée après l'analyse", () => {
+  const etat = auChoix();
+  assert.equal(etat.ecran, "choix");
+  assert.equal(etat.coches.size, 0);
+});
+
+test("basculer une catégorie la coche puis la décoche", () => {
+  const coche = auChoix({ type: "CATEGORIE_BASCULEE", id: "publicites" });
+  assert.deepEqual([...coche.coches], ["publicites"]);
+  const decoche = transition(coche, { type: "CATEGORIE_BASCULEE", id: "publicites" });
+  assert.equal(decoche.coches.size, 0);
+});
+
+test("la confirmation est refusée sans catégorie cochée", () => {
+  const avant = auChoix();
+  const apres = transition(avant, { type: "CONFIRMATION_DEMANDEE" });
+  assert.equal(apres, avant);
+});
+
+test("la confirmation est refusée si les catégories cochées sont vides", () => {
+  const avant = auChoix({ type: "CATEGORIE_BASCULEE", id: "reseaux" });
+  const apres = transition(avant, { type: "CONFIRMATION_DEMANDEE" });
+  assert.equal(apres, avant);
+});
+
+test("la confirmation s'ouvre avec une catégorie cochée non vide", () => {
+  const etat = auChoix({ type: "CATEGORIE_BASCULEE", id: "publicites" }, { type: "CONFIRMATION_DEMANDEE" });
+  assert.equal(etat.ecran, "confirmation");
+});
+
+test("refuser la confirmation ramène au choix avec les mêmes cases", () => {
+  const etat = auChoix(
+    { type: "CATEGORIE_BASCULEE", id: "publicites" },
+    { type: "CONFIRMATION_DEMANDEE" },
+    { type: "CONFIRMATION_REFUSEE" },
+  );
+  assert.equal(etat.ecran, "choix");
+  assert.deepEqual([...etat.coches], ["publicites"]);
+});
+
+test("retirer un email met à jour l'analyse de l'état", () => {
+  const etat = auChoix({ type: "EMAIL_RETIRE", categorieId: "publicites", emailId: "a" });
+  assert.equal(nombre(etat.analyse.categories[0]), 1);
+});
+
+test("une transition illégale laisse l'état intact", () => {
+  const avant = etatInitial();
+  assert.equal(transition(avant, { type: "NETTOYAGE_DEMARRE" }), avant);
+  assert.equal(transition(avant, { type: "CATEGORIE_BASCULEE", id: "publicites" }), avant);
+  assert.equal(transition(avant, { type: "INCONNUE" }), avant);
+});
+
+test("le nettoyage mène au bilan, puis l'annulation est notée", () => {
+  const bilan = { categories: [], reussis: ["a"], echecs: [], restants: [], interrompu: false };
+  const etat = auChoix(
+    { type: "CATEGORIE_BASCULEE", id: "publicites" },
+    { type: "CONFIRMATION_DEMANDEE" },
+    { type: "NETTOYAGE_DEMARRE" },
+    { type: "PROGRESSION", fait: 1, total: 2, libelle: "x" },
+    { type: "NETTOYAGE_TERMINE", bilan },
+  );
+  assert.equal(etat.ecran, "bilan");
+  assert.equal(etat.bilan, bilan);
+  assert.equal(etat.annule, false);
+  assert.equal(etat.progression, null);
+  assert.equal(transition(etat, { type: "ANNULATION_TERMINEE" }).annule, true);
+});
+
+test("une erreur pendant l'analyse ramène à l'accueil avec le message", () => {
+  const etat = enchainer({ type: "ANALYSE_DEMARREE" }, { type: "ERREUR", message: "panne" });
+  assert.equal(etat.ecran, "accueil");
+  assert.equal(etat.erreur, "panne");
+});
+
+test("RETOUR_ACCUEIL efface l'analyse et le bilan", () => {
+  const etat = auChoix({ type: "RETOUR_ACCUEIL" });
+  assert.deepEqual(etat, etatInitial());
+});

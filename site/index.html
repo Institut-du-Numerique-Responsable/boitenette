@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Boîte Nette : allégez votre messagerie</title>
+  <meta name="description" content="Boîte Nette repère les emails dont vous n'avez plus besoin, les met à la corbeille avec votre accord et affiche le poids libéré.">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="src/interface/app.js"></script>
+</head>
+<body>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+
+  <header class="entete">
+    <p class="marque">Boîte Nette</p>
+    <p class="origine">Un outil de l'Institut du Numérique Responsable pour le Digital Cleanup Day</p>
+  </header>
+
+  <main id="contenu">
+    <div class="ecran">
+      <h1>Allégez votre messagerie</h1>
+      <p>Boîte Nette repère les emails dont vous n'avez plus besoin : vieilles publicités, notifications, avis de livraison, invitations passées, pièces jointes volumineuses.</p>
+      <p>Vous voyez d'abord ce que l'outil a trouvé. Rien ne part à la corbeille sans votre accord, et rien n'est effacé pour de bon.</p>
+      <noscript>
+        <p class="alerte">L'analyse automatique demande JavaScript. Activez-le dans votre navigateur pour essayer l'outil.</p>
+      </noscript>
+    </div>
+  </main>
+
+  <p id="annonce" class="invisible" role="status"></p>
+
+  <footer class="pied-de-page">
+    <p>Prototype. Logiciel libre sous licence EUPL-1.2. <a href="https://github.com/Institut-du-Numerique-Responsable/boitenette">Code source</a></p>
+  </footer>
+</body>
+</html>

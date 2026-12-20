@@ -6,7 +6,25 @@ L'Institut du Numérique Responsable prépare cet outil pour les opérations du 
 
 ## État du projet
 
-Le projet est en phase de conception. Ce dépôt ne contient pas encore de code. Ce document décrit ce que nous prévoyons de construire et les questions à trancher avant de commencer. Le détail figure dans le [document de conception](docs/conception/2026-12-20-conception-v1.md).
+Le dépôt contient un prototype : le parcours complet tourne dans le navigateur sur une boîte fictive d'environ 9 000 emails inventés. Le prototype ne se connecte à aucune messagerie.
+
+Le branchement à Gmail reste à faire. Il dépend de la vérification de l'application par Google (voir « Questions ouvertes »). Le détail figure dans le [document de conception](docs/conception/2026-12-20-conception-v1.md) et dans le [plan du prototype](docs/plans/2026-12-20-prototype-boite-fictive.md).
+
+## Essayer le prototype
+
+Il vous faut Python 3 pour servir la page, et Node.js 20 ou plus pour les tests. Le projet n'installe aucune dépendance.
+
+```bash
+python3 -m http.server --directory site 8000
+```
+
+Ouvrez ensuite `http://localhost:8000` et cliquez sur « Analyser la boîte fictive ».
+
+Pour lancer les tests du moteur :
+
+```bash
+npm test
+```
 
 ## À qui s'adresse l'outil
 

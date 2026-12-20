@@ -46,11 +46,16 @@ export function creerFournisseurDemo({ emails, maintenant, delaiMs = 0 }) {
     signal?.throwIfAborted();
     if (delaiMs === 0) return;
     await new Promise((resoudre, rejeter) => {
-      const minuteur = setTimeout(resoudre, delaiMs);
-      signal?.addEventListener("abort", () => {
+      const surAnnulation = () => {
         clearTimeout(minuteur);
         rejeter(signal.reason);
-      }, { once: true });
+      };
+      const minuteur = setTimeout(() => {
+        // L'écouteur part avec l'attente : le signal sert à de nombreux appels.
+        signal?.removeEventListener("abort", surAnnulation);
+        resoudre();
+      }, delaiMs);
+      signal?.addEventListener("abort", surAnnulation, { once: true });
     });
   }
 

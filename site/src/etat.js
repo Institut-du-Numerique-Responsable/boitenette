@@ -1,0 +1,80 @@
+// État unique de l'interface et ses transitions. Chaque écran se déduit de
+// cet état. transition() est pure : elle renvoie un nouvel état, ou l'état
+// reçu tel quel quand l'action n'a pas de sens sur l'écran courant.
+
+import { nombre, retirer } from "./moteur.js";
+
+export function etatInitial() {
+  return {
+    ecran: "accueil",
+    progression: null,
+    analyse: null,
+    coches: new Set(),
+    bilan: null,
+    annule: false,
+    erreur: null,
+  };
+}
+
+function nombreCoche(etat) {
+  return etat.analyse.categories
+    .filter((categorie) => etat.coches.has(categorie.id))
+    .reduce((total, categorie) => total + nombre(categorie), 0);
+}
+
+export function transition(etat, action) {
+  switch (action.type) {
+    case "ANALYSE_DEMARREE":
+      if (etat.ecran !== "accueil") return etat;
+      return { ...etatInitial(), ecran: "analyse" };
+
+    case "PROGRESSION":
+      if (etat.ecran !== "analyse" && etat.ecran !== "nettoyage") return etat;
+      return { ...etat, progression: { fait: action.fait, total: action.total, libelle: action.libelle } };
+
+    case "ANALYSE_TERMINEE":
+      if (etat.ecran !== "analyse") return etat;
+      return { ...etat, ecran: "choix", analyse: action.analyse, coches: new Set(), progression: null };
+
+    case "CATEGORIE_BASCULEE": {
+      if (etat.ecran !== "choix") return etat;
+      const coches = new Set(etat.coches);
+      if (!coches.delete(action.id)) coches.add(action.id);
+      return { ...etat, coches };
+    }
+
+    case "EMAIL_RETIRE":
+      if (etat.ecran !== "choix") return etat;
+      return { ...etat, analyse: retirer(etat.analyse, action.categorieId, action.emailId) };
+
+    case "CONFIRMATION_DEMANDEE":
+      if (etat.ecran !== "choix" || nombreCoche(etat) === 0) return etat;
+      return { ...etat, ecran: "confirmation" };
+
+    case "CONFIRMATION_REFUSEE":
+      if (etat.ecran !== "confirmation") return etat;
+      return { ...etat, ecran: "choix" };
+
+    case "NETTOYAGE_DEMARRE":
+      if (etat.ecran !== "confirmation") return etat;
+      return { ...etat, ecran: "nettoyage", progression: null };
+
+    case "NETTOYAGE_TERMINE":
+      if (etat.ecran !== "nettoyage") return etat;
+      return { ...etat, ecran: "bilan", bilan: action.bilan, annule: false, progression: null };
+
+    case "ANNULATION_TERMINEE":
+      if (etat.ecran !== "bilan") return etat;
+      return { ...etat, annule: true };
+
+    case "ERREUR":
+      if (etat.ecran === "analyse") return { ...etatInitial(), erreur: action.message };
+      return { ...etat, erreur: action.message };
+
+    case "RETOUR_ACCUEIL":
+      return etatInitial();
+
+    default:
+      return etat;
+  }
+}
