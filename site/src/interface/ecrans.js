@@ -6,7 +6,9 @@ import { TEXTES } from "../textes/fr.js";
 import { formaterNombre, formaterPoids } from "../format.js";
 import { nombre, poids } from "../moteur.js";
 import { CATALOGUE } from "../catalogue.js";
-import { MESSAGERIES, bilanDeclare, lienGmailGroupe, lireNombre, rechercheGroupee } from "../guide.js";
+import {
+  MESSAGERIES, bilanDeclare, lienGmailGroupe, lireNombre, poidsMesure, rechercheGroupee, rechercheTexte,
+} from "../guide.js";
 
 const SITE_DCD = "https://digital-cleanup-day.fr";
 
@@ -120,10 +122,71 @@ export function lireNombresDeclares() {
   return declare;
 }
 
+// Lit l'espace occupé avant et après, tel que saisi.
+export function lireMesure() {
+  const valeur = (id, repli) => document.getElementById(id)?.value ?? repli;
+  return { avant: valeur("mesure-avant", ""), apres: valeur("mesure-apres", ""), unite: valeur("mesure-unite", "Go") };
+}
+
 function texteDirect(declare) {
   const t = TEXTES.guide;
   const bilan = bilanDeclare(CATALOGUE, declare);
   return bilan.nombre > 0 ? t.direct(formaterNombre(bilan.nombre), formaterPoids(bilan.poids)) : t.directVide;
+}
+
+function texteMesure(mesure) {
+  const poids = poidsMesure(mesure);
+  return poids === null ? "" : TEXTES.guide.mesureDirecte(formaterPoids(poids));
+}
+
+function majMesure() {
+  const direct = document.getElementById("mesure-directe");
+  if (direct) direct.textContent = texteMesure(lireMesure());
+}
+
+function champMesure(id, libelle, valeur) {
+  return el("p", { class: "champ" },
+    el("label", { for: id }, libelle),
+    el("input", {
+      id, class: "nombre", type: "text", inputmode: "decimal", autocomplete: "off", size: "6", value: valeur,
+      surSaisie: majMesure,
+    }));
+}
+
+function blocMesure(etat, messagerie) {
+  const t = TEXTES.guide;
+  const ou = t.ouMesure[messagerie.syntaxe] ?? t.ouMesure.autre;
+  return [
+    el("h2", { id: "titre-mesure" }, t.titreMesure),
+    el("p", { class: "aide" }, `${t.mesure} ${ou}`),
+    el("div", { class: "mesure" },
+      champMesure("mesure-avant", t.mesureAvant, etat.mesure.avant),
+      champMesure("mesure-apres", t.mesureApres, etat.mesure.apres),
+      el("p", { class: "champ" },
+        el("label", { for: "mesure-unite" }, t.mesureUnite),
+        el("select", { id: "mesure-unite", surChangement: majMesure },
+          ["Go", "Mo"].map((unite) => el("option", { value: unite, selected: unite === etat.mesure.unite }, unite))))),
+    el("p", { id: "mesure-directe", class: "direct", "aria-live": "polite" }, texteMesure(etat.mesure)),
+  ];
+}
+
+function captureOutlook() {
+  const t = TEXTES.guide.outlook;
+  return el("figure", { class: "capture" },
+    el("img", { src: "images/recherche-outlook.webp", alt: t.figure, width: "520", height: "48" }),
+    el("figcaption", {}, t.legendeFigure));
+}
+
+function aideOutlook() {
+  const t = TEXTES.guide.outlook;
+  return [
+    el("h2", {}, t.titreComposer),
+    el("dl", { class: "composer" }, t.composer.map(([code, sens]) => [
+      el("dt", {}, el("code", {}, code)),
+      el("dd", {}, sens),
+    ])),
+    el("p", { class: "aide" }, t.nonVerifie),
+  ];
 }
 
 function typesCoches(vue) {
@@ -151,8 +214,22 @@ function majSelection(vue) {
   resume.textContent = choisies.length > 0 ? t.selection(choisies.length) : t.aucun;
 }
 
-function ligneType(etat, vue, categorie, gmail) {
+function celluleRecherche(categorie, messagerie, actions) {
   const t = TEXTES.guide;
+  const recherche = rechercheTexte(messagerie, categorie.criteres, Date.now());
+  if (recherche === null) return el("td", { class: "mots" }, t.autre.types[categorie.id]);
+  return el("td", { class: "recherche" },
+    el("code", {}, recherche),
+    el("button", {
+      id: `copier-${categorie.id}`, type: "button", class: "discret",
+      "aria-label": t.copierDe(libelleDe(categorie.id)),
+      surClic: (evenement) => actions.copier(recherche, evenement.currentTarget),
+    }, t.copierType));
+}
+
+function ligneType(etat, vue, categorie, messagerie, actions) {
+  const t = TEXTES.guide;
+  const gmail = messagerie.id === "gmail";
   const libelle = libelleDe(categorie.id);
   const nom = [
     el("span", { class: "libelle" }, libelle),
@@ -172,7 +249,7 @@ function ligneType(etat, vue, categorie, gmail) {
         }),
         el("label", { for: `cocher-${categorie.id}` }, nom))
       : nom),
-    !gmail && el("td", { class: "mots" }, t.autre.types[categorie.id]),
+    !gmail && celluleRecherche(categorie, messagerie, actions),
     el("td", { class: "chiffre" },
       el("input", {
         id: `nombre-${categorie.id}`, class: "nombre", type: "text", inputmode: "numeric", autocomplete: "off", size: "5",
@@ -190,7 +267,8 @@ export function rendreGuide(etat, vue, actions) {
   const t = TEXTES.guide;
   const messagerie = MESSAGERIES.find((m) => m.id === etat.messagerie) ?? MESSAGERIES[0];
   const gmail = messagerie.id === "gmail";
-  const propre = gmail ? t.gmail : t.autre;
+  const outlook = messagerie.syntaxe === "outlook";
+  const propre = gmail ? t.gmail : { ...t.autre, ...(outlook ? { etapes: t.outlook.etapes } : {}) };
   const choisies = typesCoches(vue);
   return el("div", { class: "ecran large" },
     titre(t.titre),
@@ -202,13 +280,16 @@ export function rendreGuide(etat, vue, actions) {
             id: "messagerie",
             surChangement: (evenement) => actions.choisirMessagerie(evenement.currentTarget.value),
           }, MESSAGERIES.map((m) => el("option", { value: m.id, selected: m.id === messagerie.id }, m.nom)))),
-        el("p", {}, gmail ? propre.chapeau : (messagerie.adresse ? propre.chapeau(messagerie.nom) : propre.chapeauSansNom)),
+        el("p", {}, gmail
+          ? propre.chapeau
+          : outlook ? t.outlook.chapeau : (messagerie.adresse ? propre.chapeau(messagerie.nom) : propre.chapeauSansNom)),
+        outlook && captureOutlook(),
         el("table", { class: "categories types" },
           el("thead", {}, el("tr", {},
             el("th", { scope: "col" }, t.colonneType),
-            !gmail && el("th", { scope: "col" }, t.colonneMots),
+            !gmail && el("th", { scope: "col" }, outlook ? t.colonneRecherche : t.colonneMots),
             el("th", { scope: "col", class: "chiffre" }, t.colonneNombre))),
-          el("tbody", {}, CATALOGUE.categories.map((categorie) => ligneType(etat, vue, categorie, gmail)))),
+          el("tbody", {}, CATALOGUE.categories.map((categorie) => ligneType(etat, vue, categorie, messagerie, actions)))),
         gmail
           ? [
             el("p", { id: "resume-selection", class: "selection", "aria-live": "polite" },
@@ -234,6 +315,8 @@ export function rendreGuide(etat, vue, actions) {
         el("h2", { id: "titre-etapes" }, t.titreEtapes),
         el("ol", {}, propre.etapes.map((etape) => el("li", {}, etape))),
         gmail && el("p", { class: "aide" }, propre.comptes),
+        outlook && aideOutlook(),
+        blocMesure(etat, messagerie),
         el("h2", { id: "titre-direct" }, t.titreDirect),
         el("p", { id: "bilan-direct", class: "direct", "aria-live": "polite" }, texteDirect(etat.declare)),
         etat.erreur && el("p", { id: "erreur-guide", class: "alerte", role: "alert" }, etat.erreur),
@@ -247,12 +330,15 @@ export function rendreGuide(etat, vue, actions) {
 export function rendreBilanGuide(etat, vue, actions) {
   const t = TEXTES.bilanGuide;
   const bilan = bilanDeclare(CATALOGUE, etat.declare);
+  const mesure = poidsMesure(etat.mesure);
   return el("div", { class: "ecran" },
     titre(t.titre),
     el("p", { class: "resultat" },
-      el("span", { class: "resultat-nombre" }, t.total(formaterNombre(bilan.nombre))),
-      el("span", { class: "resultat-poids" }, t.poids(formaterPoids(bilan.poids)))),
-    el("table", { class: "categories" },
+      el("span", { class: "resultat-nombre" }, bilan.nombre > 0 ? t.total(formaterNombre(bilan.nombre)) : t.totalInconnu),
+      el("span", { class: "resultat-poids" },
+        mesure === null ? t.poids(formaterPoids(bilan.poids)) : t.poidsMesure(formaterPoids(mesure)))),
+    mesure !== null && el("p", {}, t.origineMesure, bilan.nombre > 0 && ` ${t.estimation(formaterPoids(bilan.poids))}`),
+    bilan.nombre > 0 && el("table", { class: "categories" },
       el("thead", {}, el("tr", {},
         el("th", { scope: "col" }, t.colonneCategorie),
         el("th", { scope: "col", class: "chiffre" }, t.colonneNombre),
@@ -261,7 +347,8 @@ export function rendreBilanGuide(etat, vue, actions) {
         el("th", { scope: "row" }, libelleDe(categorie.id)),
         el("td", { class: "chiffre" }, formaterNombre(categorie.nombre)),
         el("td", { class: "chiffre" }, t.poids(formaterPoids(categorie.poids))))))),
-    el("p", {}, t.methode),
+    bilan.nombre > 0 && el("p", {}, t.methode),
+    mesure === null && el("p", {}, t.conseilMesure),
     el("p", {}, t.corbeille),
     el("p", { class: "actions" },
       el("button", { id: "corriger", type: "button", surClic: actions.corrigerGuide }, t.corriger),

@@ -75,9 +75,9 @@ test("un email qui répond à deux catégories compte dans la première", async 
   assert.equal(nombre(categorie(analyse, "publicites")), 0);
 });
 
-test("une boîte sans email éligible donne cinq catégories vides", async () => {
+test("une boîte sans email éligible donne une catégorie vide par type", async () => {
   const analyse = await analyser(CATALOGUE, fournisseur([email({ date: MAINTENANT - JOUR })]));
-  assert.equal(analyse.categories.length, 5);
+  assert.equal(analyse.categories.length, CATALOGUE.categories.length);
   for (const c of analyse.categories) {
     assert.equal(nombre(c), 0);
     assert.equal(poids(c), 0);

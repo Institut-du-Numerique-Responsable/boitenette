@@ -181,3 +181,22 @@ test("le guide retient la messagerie choisie et les nombres déjà notés", () =
   assert.deepEqual(etat.declare, { publicites: 3 });
   assert.equal(transition(etatInitial(), { type: "MESSAGERIE_CHOISIE", id: "outlook", declare: {} }).messagerie, "gmail");
 });
+
+test("le guide garde la mesure avant et après, et ouvre le bilan sur une mesure seule", () => {
+  const guide = transition(etatInitial(), { type: "GUIDE_OUVERT" });
+  assert.deepEqual(guide.mesure, { avant: "", apres: "", unite: "Go" });
+  const mesure = { avant: "12,4", apres: "11,9", unite: "Go" };
+  const change = transition(guide, { type: "MESSAGERIE_CHOISIE", id: "o365", declare: {}, mesure });
+  assert.deepEqual(change.mesure, mesure);
+  const bilan = transition(change, { type: "BILAN_DECLARE", declare: {}, mesure, poidsMesure: 500_000_000, messageVide: "rien" });
+  assert.equal(bilan.ecran, "bilanGuide");
+  assert.deepEqual(bilan.mesure, mesure);
+});
+
+test("sans nombre ni mesure valable, le guide reste affiché avec un message", () => {
+  const guide = transition(etatInitial(), { type: "GUIDE_OUVERT" });
+  const etat = transition(guide, { type: "BILAN_DECLARE", declare: {}, mesure: { avant: "1", apres: "", unite: "Go" }, poidsMesure: null, messageVide: "rien" });
+  assert.equal(etat.ecran, "guide");
+  assert.equal(etat.erreur, "rien");
+  assert.equal(etat.mesure.avant, "1");
+});

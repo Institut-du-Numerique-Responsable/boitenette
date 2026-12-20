@@ -9,12 +9,12 @@ L'Institut du Numérique Responsable (INR) développe cet outil pour le Digital 
 | Étape | État |
 |---|---|
 | Parcours automatique sur une boîte fictive | Code conservé et testé, retiré de l'accueil |
-| Parcours sans connexion : recherches ouvertes dans Gmail (une par type ou groupées), mots à chercher pour neuf autres messageries, suppression par la personne, bilan déclaré | Fait, en ligne. Sans limite d'utilisateurs ni vérification de Google |
+| Parcours sans connexion : recherches ouvertes dans Gmail (une par type ou groupées), recherches à copier pour Outlook.com et Microsoft 365, mots à chercher pour huit autres messageries, suppression par la personne, bilan mesuré (espace occupé avant et après) ou estimé | Fait, en ligne. Sans limite d'utilisateurs ni vérification de Google |
 | Fournisseur Gmail et connexion Google | Code écrit et testé sur une fausse API. Inactif tant qu'aucun identifiant Google n'est configuré |
 | Essai sur de vrais comptes Gmail de test | À faire |
 | Dossier de vérification auprès de Google | À faire |
 | Ouverture au public | Après la réponse de Google |
-| Outlook.com | Deuxième version |
+| Outlook connecté | Deuxième version |
 
 Le prototype déroule le parcours complet dans le navigateur, sur environ 9 000 emails inventés. Il ne se connecte à aucune messagerie.
 
@@ -32,7 +32,7 @@ python3 -m http.server --directory site 8000
 
 Ouvrez `http://localhost:8000`, puis cliquez sur « Nettoyer ma boîte ».
 
-Pour lancer les 89 tests, avec Node.js 20 ou plus :
+Pour lancer les 106 tests, avec Node.js 20 ou plus :
 
 ```bash
 npm test
@@ -55,8 +55,21 @@ npm test
 | Notifications de réseaux sociaux | reçues il y a plus de six mois |
 | Avis de livraison | reçus il y a plus de six mois, sans pièce jointe |
 | Invitations d'agenda | reçues il y a plus de six mois |
+| Codes de vérification et confirmations d'adresse | reçus il y a plus de six mois, sans pièce jointe |
+| Enquêtes de satisfaction et sondages | reçus il y a plus de six mois, sans pièce jointe |
+| Alertes d'emploi et d'annonces | reçues il y a plus de six mois |
+| Emails de 1 à 10 Mo | reçus il y a plus d'un an |
 
 Les pièces jointes et les vieilles publicités libèrent la majeure partie de la place. Les invitations et les avis de livraison sont nombreux mais légers.
+
+## Mesurer le résultat
+
+Le bilan donne un nombre d'emails et un poids. Deux mesures existent.
+
+- **Poids mesuré.** La personne relève l'espace occupé affiché par sa messagerie avant le nettoyage, puis après avoir vidé la corbeille. L'écart est le poids libéré.
+- **Poids estimé.** La personne note le nombre d'emails supprimés par type. Le poids vaut la somme des nombres multipliés par un poids par email : 75 Ko (hypothèse du calculateur du Digital Cleanup Day), 3 Mo pour un email de 1 à 10 Mo, 16 Mo pour un email de plus de 10 Mo. Ces deux chiffres sont la moyenne géométrique des bornes de la tranche, arrondie : √(1 × 10) ≈ 3 et √(10 × 25) ≈ 16, avec 25 Mo pour limite courante d'un email.
+
+La moyenne géométrique convient à une grandeur très étalée comme la taille des emails, où les petits sont bien plus nombreux que les gros. C'est une hypothèse de l'outil, sans mesure sur de vraies boîtes.
 
 Un email qui répond à deux règles compte une seule fois, dans la première catégorie du tableau. Le fichier [`site/src/catalogue.js`](site/src/catalogue.js) contient toutes les règles.
 
@@ -90,7 +103,7 @@ L'INR mesure la fréquentation avec Matomo, installé sur son serveur, à partir
 | Messagerie | Ce que l'outil prévoit |
 |---|---|
 | Gmail | Analyse, mise à la corbeille et bilan, dans la première version |
-| Outlook.com, Hotmail | Fiche de recherches d'abord, même parcours que Gmail dans la deuxième version |
+| Outlook.com, Hotmail, Microsoft 365 | Recherches écrites par l'outil, à coller dans la barre de recherche. Vérifiées le 20 décembre 2026 sur Microsoft 365, pas sur Outlook.com. Outlook n'ouvre aucune recherche depuis un lien |
 | Orange, Free, Yahoo, iCloud et autres | Fiches de recherches à copier dans la messagerie, sans calcul du poids |
 
 Les messageries de la troisième ligne n'offrent pas d'accès depuis un navigateur.
@@ -103,10 +116,11 @@ Le code n'utilise ni framework ni étape de compilation. Le dossier `site/` se p
 |---|---|
 | `site/src/catalogue.js` | Les catégories, leurs règles et les tranches de taille. Données seules. |
 | `site/src/moteur.js` | Analyse, nettoyage, bilan et annulation. Il ignore tout de la messagerie. |
-| `site/src/guide.js` | Le parcours sans connexion : lien de recherche Gmail, lecture des nombres saisis, bilan déclaré. |
+| `site/src/guide.js` | Le parcours sans connexion : lien de recherche Gmail, recherche à copier, lecture des nombres saisis, mesure avant et après, bilan. |
 | `site/src/fournisseurs/demo.js` | La boîte fictive en mémoire, pour le tutoriel et les tests. |
 | `site/src/fournisseurs/gmail.js` | Le fournisseur Gmail : même contrat, par l'API de Gmail. |
 | `site/src/fournisseurs/requete-gmail.js` | La traduction des critères du catalogue en recherche Gmail. |
+| `site/src/fournisseurs/requete-outlook.js` | La traduction des mêmes critères en recherche Outlook, à coller dans sa barre de recherche. |
 | `site/src/fournisseurs/file-appels.js` | La file des appels : débit sous le quota, nouvelles tentatives. |
 | `site/src/connexion-google.js` | La connexion Google, chargée au clic. |
 | `site/src/config.js` | L'identifiant client Google. Vide : tutoriel seul. |

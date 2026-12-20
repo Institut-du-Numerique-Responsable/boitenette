@@ -15,8 +15,8 @@ import { creerFournisseurGmail } from "../fournisseurs/gmail.js";
 import { genererBoiteFictive } from "../fournisseurs/boite-fictive.js";
 import { formaterNombre, formaterPoids } from "../format.js";
 import { TEXTES } from "../textes/fr.js";
-import { bilanDeclare } from "../guide.js";
-import { ECRANS, lireNombresDeclares, mettreAJourProgression, totalCoche } from "./ecrans.js";
+import { bilanDeclare, poidsMesure } from "../guide.js";
+import { ECRANS, lireMesure, lireNombresDeclares, mettreAJourProgression, totalCoche } from "./ecrans.js";
 
 const PAS_LISTE = 25;
 
@@ -100,7 +100,10 @@ const actions = {
   // Changer de messagerie redessine le guide : les nombres saisis passent
   // d'abord dans l'état.
   choisirMessagerie(id) {
-    appliquer({ type: "MESSAGERIE_CHOISIE", id, declare: lireNombresDeclares() }, { focusImpose: "messagerie" });
+    appliquer(
+      { type: "MESSAGERIE_CHOISIE", id, declare: lireNombresDeclares(), mesure: lireMesure() },
+      { focusImpose: "messagerie" },
+    );
   },
 
   async copier(texte, bouton) {
@@ -116,16 +119,18 @@ const actions = {
 
   voirBilanGuide() {
     const declare = lireNombresDeclares();
+    const mesure = lireMesure();
+    const mesurePoids = poidsMesure(mesure);
     appliquer(
-      { type: "BILAN_DECLARE", declare, messageVide: TEXTES.guide.aucunNombre },
+      { type: "BILAN_DECLARE", declare, mesure, poidsMesure: mesurePoids, messageVide: TEXTES.guide.aucunNombre },
       { focusDeRepli: "voir-bilan" },
     );
     if (etat.ecran !== "bilanGuide") {
       annoncer(TEXTES.guide.aucunNombre);
       return;
     }
-    const bilan = bilanDeclare(CATALOGUE, declare);
-    annoncer(TEXTES.bilanGuide.annonce(formaterNombre(bilan.nombre), formaterPoids(bilan.poids)));
+    const bilan = bilanDeclare(CATALOGUE, etat.declare);
+    annoncer(TEXTES.bilanGuide.annonce(formaterNombre(bilan.nombre), formaterPoids(mesurePoids ?? bilan.poids)));
   },
 
   corrigerGuide() {

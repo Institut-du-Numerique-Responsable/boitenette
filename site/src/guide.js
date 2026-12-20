@@ -3,13 +3,18 @@
 // Fonctions pures, sans accès au réseau ni à la page.
 
 import { PROTECTIONS, construireCriteres, construireRequete } from "./fournisseurs/requete-gmail.js";
+import { rechercheOutlook } from "./fournisseurs/requete-outlook.js";
 
 // Messageries proposées dans le guide. Gmail seul accepte une recherche dans
-// l'adresse ; pour les autres, l'outil ouvre la messagerie et donne des mots
-// à chercher.
+// l'adresse. Outlook comprend une recherche écrite, à copier puis coller dans
+// sa barre de recherche (« syntaxe »). Pour les autres, l'outil ouvre la
+// messagerie et donne des mots à chercher.
+// Outlook.com (comptes personnels) et Microsoft 365 (comptes professionnels)
+// sont deux services aux adresses distinctes.
 export const MESSAGERIES = [
-  { id: "gmail", nom: "Gmail", adresse: "https://mail.google.com/" },
-  { id: "outlook", nom: "Outlook, Hotmail ou Live", adresse: "https://outlook.live.com/mail/" },
+  { id: "gmail", nom: "Gmail", adresse: "https://mail.google.com/", syntaxe: "gmail" },
+  { id: "outlook", nom: "Outlook.com, Hotmail ou Live", adresse: "https://outlook.live.com/mail/", syntaxe: "outlook" },
+  { id: "o365", nom: "Outlook professionnel (Microsoft 365)", adresse: "https://outlook.office.com/mail/", syntaxe: "outlook" },
   { id: "yahoo", nom: "Yahoo Mail", adresse: "https://mail.yahoo.com/" },
   { id: "orange", nom: "Orange", adresse: "https://messagerie.orange.fr/" },
   { id: "free", nom: "Free", adresse: "https://webmail.free.fr/" },
@@ -53,6 +58,33 @@ export function lienGmailGroupe(listeCriteres) {
   return lienDeRecherche(rechercheGroupee(listeCriteres));
 }
 
+// Le texte à coller dans la barre de recherche d'une messagerie qui comprend
+// une recherche écrite ; null pour les autres.
+export function rechercheTexte(messagerie, criteres, maintenant) {
+  if (messagerie.syntaxe === "outlook") return rechercheOutlook(criteres, maintenant);
+  if (messagerie.syntaxe === "gmail") return rechercheGmail(criteres);
+  return null;
+}
+
+const UNITES = { Mo: 1_000_000, Go: 1_000_000_000 };
+
+// Lit un espace occupé saisi à la main (« 12,4 » Go) et le rend en octets.
+export function lireTaille(saisie, unite) {
+  const texte = String(saisie).replace(/\s/g, "").replace(",", ".");
+  if (!/^\d+(\.\d+)?$/.test(texte)) return null;
+  return Math.round(Number.parseFloat(texte) * (UNITES[unite] ?? UNITES.Go));
+}
+
+// Poids libéré d'après l'espace occupé affiché par la messagerie avant puis
+// après le nettoyage ; null si une valeur manque ou si l'espace n'a pas baissé.
+export function poidsMesure(mesure) {
+  if (!mesure) return null;
+  const avant = lireTaille(mesure.avant, mesure.unite);
+  const apres = lireTaille(mesure.apres, mesure.unite);
+  if (avant === null || apres === null || avant <= apres) return null;
+  return avant - apres;
+}
+
 // Lit un nombre saisi à la main : espaces admis, partie entière seule.
 export function lireNombre(saisie) {
   const valeur = Number.parseInt(String(saisie).replace(/\s/g, ""), 10);
@@ -60,14 +92,14 @@ export function lireNombre(saisie) {
   return Math.min(valeur, NOMBRE_MAX);
 }
 
-// Bilan à partir des nombres déclarés. Un email volumineux compte pour le
-// seuil de sa catégorie, donc pour un minimum ; les autres pour le poids moyen.
+// Bilan à partir des nombres déclarés : nombre × poids estimé du type, donné
+// par le catalogue pour les types définis par la taille, poids moyen sinon.
 export function bilanDeclare(catalogue, declare) {
   const categories = [];
   for (const categorie of catalogue.categories) {
     const nombre = lireNombre(declare[categorie.id] ?? 0);
     if (nombre === 0) continue;
-    const poidsUnitaire = Math.max(categorie.criteres.tailleMin ?? 0, POIDS_MOYEN);
+    const poidsUnitaire = categorie.poidsEstime ?? POIDS_MOYEN;
     categories.push({ id: categorie.id, nombre, poids: nombre * poidsUnitaire });
   }
   // La recherche groupée mêle les types : elle compte au poids moyen.

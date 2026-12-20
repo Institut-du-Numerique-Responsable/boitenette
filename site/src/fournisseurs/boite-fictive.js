@@ -22,6 +22,11 @@ const NOTIFICATIONS = ["Vous avez une nouvelle notification", "Quelqu'un a comme
 const TRANSPORTEURS = ["Colissimo", "Chronopost", "Mondial Relay", "DPD", "DHL", "UPS", "GLS"];
 const SUIVIS = ["Votre colis est en cours de livraison", "Votre colis a été livré", "Suivi de votre expédition", "Votre commande a été expédiée"];
 const REUNIONS = ["Invitation : point d'équipe", "Invitation : réunion de chantier", "Invitation : assemblée générale", "Invitation : déjeuner"];
+const SERVICES = ["Compte Pivoine", "Banque Noisette", "Portail Glycine"];
+const CODES = ["Code de vérification", "Confirmez votre adresse", "Authentification en deux étapes"];
+const ENQUETES = ["Enquête de satisfaction", "Notez votre dernière visite", "Sondage : deux minutes pour nous aider"];
+const ANNONCES = ["Indeed", "Leboncoin", "SeLoger", "HelloWork"];
+const ALERTES = ["Alerte : 12 nouvelles offres", "Nouvelles annonces pour votre recherche", "Votre alerte du jour"];
 const PROCHES = ["Camille", "Dominique", "Sacha", "Claude", "Alix"];
 const SUJETS = ["Photos des vacances", "Documents à signer", "Compte rendu", "Re: organisation du week-end", "Présentation"];
 
@@ -112,6 +117,41 @@ export function genererBoiteFictive({ maintenant, graine = 1 }) {
       date: maintenant - entre(1, 1500) * JOUR,
       taille: entre(5_000, 3_000_000),
       fichiersJoints: i % 4 === 0 ? ["document.pdf"] : [],
+    });
+  }
+
+  // Types ajoutés après coup, placés en fin de tirage : les emails précédents
+  // gardent leur identifiant et leur taille.
+  for (let i = 0; i < 100; i += 1) {
+    const service = choisir(SERVICES);
+    ajouter({
+      expediteur: `${service} <${adresse(service)}>`,
+      objet: choisir(CODES),
+      date: maintenant - entre(1, 900) * JOUR,
+      taille: entre(8_000, 40_000),
+      categorieGmail: "updates",
+    });
+  }
+
+  for (let i = 0; i < 100; i += 1) {
+    const boutique = choisir(BOUTIQUES);
+    ajouter({
+      expediteur: `${boutique} <${adresse(boutique)}>`,
+      objet: choisir(ENQUETES),
+      date: maintenant - entre(1, 900) * JOUR,
+      taille: entre(15_000, 80_000),
+      categorieGmail: "updates",
+    });
+  }
+
+  for (let i = 0; i < 150; i += 1) {
+    const site = choisir(ANNONCES);
+    ajouter({
+      expediteur: `${site} <alertes@${site.toLowerCase()}.exemple.test>`,
+      objet: choisir(ALERTES),
+      date: maintenant - entre(1, 900) * JOUR,
+      taille: entre(15_000, 90_000),
+      categorieGmail: "updates",
     });
   }
 
