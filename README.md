@@ -105,7 +105,7 @@ Le code n'utilise ni framework ni étape de compilation. Le dossier `site/` se p
 | `site/src/etat.js` | L'état unique de l'interface et ses transitions. |
 | `site/src/interface/` | Les six écrans et leur enchaînement. |
 | `site/src/textes/fr.js` | Tous les textes affichés. |
-| `site/mentions-legales/`, `site/confidentialite/`, `site/accessibilite/` | Les pages d'information, en HTML sans script. |
+| `site/questions/`, `site/mentions-legales/`, `site/confidentialite/`, `site/accessibilite/` | La foire aux questions et les pages d'information, en HTML sans script. |
 | `infra/` | Configurations Nginx, scripts d'installation et d'import Matomo. |
 | `tests/` | Les tests du moteur, du fournisseur et de l'état. |
 
