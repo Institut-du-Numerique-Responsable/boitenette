@@ -3,7 +3,6 @@
 // reçu tel quel quand l'action n'a pas de sens sur l'écran courant.
 
 import { nombre, retirer } from "./moteur.js";
-import { APPAREILS } from "./guide.js";
 
 export function etatInitial() {
   return {
@@ -17,8 +16,6 @@ export function etatInitial() {
     mesure: { avant: "", apres: "", unite: "Go" },
     // Messagerie choisie dans le guide.
     messagerie: "gmail",
-    // « ordinateur » ou « telephone » : les gestes du guide en dépendent.
-    appareil: "ordinateur",
     progression: null,
     analyse: null,
     coches: new Set(),
@@ -29,8 +26,8 @@ export function etatInitial() {
 }
 
 // L'outil s'ouvre sur le guide : aucun écran d'accueil à franchir.
-export function etatDepart(appareil = "ordinateur") {
-  return { ...etatInitial(), ecran: "guide", mode: "guide", appareil };
+export function etatDepart() {
+  return { ...etatInitial(), ecran: "guide", mode: "guide" };
 }
 
 function nombreCoche(etat) {
@@ -54,16 +51,6 @@ export function transition(etat, action) {
       return {
         ...etat,
         messagerie: action.id,
-        declare: { ...etat.declare, ...action.declare },
-        mesure: action.mesure ?? etat.mesure,
-        erreur: null,
-      };
-
-    case "APPAREIL_CHOISI":
-      if (etat.ecran !== "guide" || !APPAREILS.includes(action.id)) return etat;
-      return {
-        ...etat,
-        appareil: action.id,
         declare: { ...etat.declare, ...action.declare },
         mesure: action.mesure ?? etat.mesure,
         erreur: null,
@@ -133,7 +120,7 @@ export function transition(etat, action) {
       // l'écran suivant est le bilan, qui seul permet de les en sortir.
       if (etat.ecran === "nettoyage") return etat;
       // Depuis le guide, recommencer vide les nombres et reste sur le guide.
-      if (etat.mode === "guide") return etatDepart(etat.appareil);
+      if (etat.mode === "guide") return etatDepart();
       return etatInitial();
 
     default:

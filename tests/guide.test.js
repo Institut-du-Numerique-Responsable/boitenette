@@ -152,15 +152,3 @@ test("le poids mesuré est l'écart entre l'espace occupé avant et après", () 
   assert.equal(poidsMesure({ avant: "12", apres: "12", unite: "Go" }), null);
   assert.equal(poidsMesure(undefined), null);
 });
-
-import { APPAREILS, parCopie } from "../site/src/guide.js";
-
-test("sur téléphone, Gmail passe par la recherche à copier ; sur ordinateur, par le lien", () => {
-  const de = (id) => MESSAGERIES.find((m) => m.id === id);
-  assert.deepEqual(APPAREILS, ["ordinateur", "telephone"]);
-  assert.equal(parCopie(de("gmail"), "ordinateur"), false);
-  assert.equal(parCopie(de("gmail"), "telephone"), true);
-  assert.equal(parCopie(de("o365"), "ordinateur"), true);
-  assert.equal(parCopie(de("outlook"), "telephone"), true);
-  assert.equal(parCopie(de("orange"), "telephone"), false);
-});

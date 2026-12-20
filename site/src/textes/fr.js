@@ -57,26 +57,6 @@ export const TEXTES = {
     cocher: (libelle) => `Inclure dans la recherche : ${libelle}`,
     nombreDe: (libelle) => `Nombre d'emails supprimés, à noter vous-même : ${libelle}`,
     titreEtapes: "Comment faire",
-    appareil: "Vous êtes sur",
-    appareils: { ordinateur: "un ordinateur", telephone: "un téléphone" },
-    gmailTelephone: {
-      chapeau: "Choisissez un type d'emails : l'outil copie la recherche et ouvre Gmail. Il vous reste à la coller dans la recherche de Gmail.",
-      etapes: [
-        "Sur la ligne d'un type, touchez « Copier et ouvrir Gmail ».",
-        "Dans Gmail, touchez la barre de recherche, en haut. Appuyez longuement dedans, choisissez « Coller », puis lancez la recherche.",
-        "Appuyez longuement sur un email pour le sélectionner. Si Gmail propose « Tout sélectionner », touchez-le : il prend les emails par paquets d'environ 50.",
-        "Touchez la corbeille. Recommencez tant que la recherche affiche des emails.",
-        "Revenez ici et notez le nombre d'emails supprimés sur la ligne du type.",
-      ],
-      copierOuvrir: "Copier et ouvrir Gmail",
-      copierOuvrirDe: (libelle) => `Copier la recherche et ouvrir Gmail : ${libelle}`,
-      copieFaite: "Recherche copiée. Dans Gmail, touchez la barre de recherche en haut, appuyez longuement, choisissez « Coller », puis lancez la recherche.",
-      copieEchec: "La copie n'a pas marché. Ouvrez « Voir le texte de la recherche », sélectionnez-le et copiez-le à la main.",
-      aides: [
-        "Gmail s'ouvre dans le navigateur ? Ouvrez plutôt l'application Gmail, puis collez la recherche.",
-        "Boîte très remplie ? Sur un ordinateur, Gmail sélectionne tous les emails d'une recherche en une fois.",
-      ],
-    },
     gmail: {
       chapeau: "Cochez les types d'emails à nettoyer, puis ouvrez Gmail : il affiche ces emails dans un nouvel onglet.",
       etapes: [
@@ -90,6 +70,7 @@ export const TEXTES = {
       aucun: "Cochez au moins un type pour ouvrir Gmail.",
       selection: (nombre) => (nombre > 1 ? `${nombre} types cochés : Gmail les affichera ensemble.` : "1 type coché."),
       note: "Plusieurs types ouverts ensemble ? Notez le total sur une seule ligne.",
+      telephone: "Sur téléphone, le bouton ouvre Gmail de la même façon. Pour sélectionner un email, appuyez longuement dessus.",
       comptes: "Plusieurs comptes Google ouverts ? Gmail affiche le premier : changez de compte, puis collez la recherche copiée.",
     },
     outlook: {
