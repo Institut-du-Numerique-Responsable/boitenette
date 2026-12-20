@@ -180,11 +180,12 @@ function captureOutlook() {
 function aideOutlook() {
   const t = TEXTES.guide.outlook;
   return [
-    el("h2", {}, t.titreComposer),
-    el("dl", { class: "composer" }, t.composer.map(([code, sens]) => [
-      el("dt", {}, el("code", {}, code)),
-      el("dd", {}, sens),
-    ])),
+    el("details", { class: "plus-loin" },
+      el("summary", {}, t.titreComposer),
+      el("dl", { class: "composer" }, t.composer.map(([code, sens]) => [
+        el("dt", {}, el("code", {}, code)),
+        el("dd", {}, sens),
+      ]))),
     el("p", { class: "aide" }, t.nonVerifie),
   ];
 }
@@ -218,13 +219,20 @@ function celluleRecherche(categorie, messagerie, actions) {
   const t = TEXTES.guide;
   const recherche = rechercheTexte(messagerie, categorie.criteres, Date.now());
   if (recherche === null) return el("td", { class: "mots" }, t.autre.types[categorie.id]);
+  // Un seul geste : le clic copie la recherche et ouvre Outlook dans un nouvel
+  // onglet. Le texte de la recherche reste replié, il n'aide que les curieux.
+  const suite = el("p", { id: `copie-${categorie.id}`, class: "copie", role: "status" });
   return el("td", { class: "recherche" },
-    el("code", {}, recherche),
-    el("button", {
-      id: `copier-${categorie.id}`, type: "button", class: "discret",
-      "aria-label": t.copierDe(libelleDe(categorie.id)),
-      surClic: (evenement) => actions.copier(recherche, evenement.currentTarget),
-    }, t.copierType));
+    el("a", {
+      id: `copier-${categorie.id}`, class: "bouton", href: messagerie.adresse,
+      target: "_blank", rel: "noopener noreferrer",
+      "aria-label": `${t.outlook.copierOuvrirDe(libelleDe(categorie.id))} ${t.nouvelOnglet}`,
+      surClic: () => actions.copierRecherche(recherche, suite),
+    }, t.outlook.copierOuvrir),
+    suite,
+    el("details", { class: "texte-recherche" },
+      el("summary", {}, t.outlook.voirTexte),
+      el("code", {}, recherche)));
 }
 
 function ligneType(etat, vue, categorie, messagerie, actions) {
@@ -305,7 +313,7 @@ export function rendreGuide(etat, vue, actions) {
                 surClic: (evenement) => actions.copier(rechercheCochee(vue), evenement.currentTarget),
               }, propre.copier)),
           ]
-          : messagerie.adresse && el("p", { class: "actions" },
+          : !outlook && messagerie.adresse && el("p", { class: "actions" },
             el("a", {
               id: "ouvrir-messagerie", class: "bouton principal", href: messagerie.adresse,
               target: "_blank", rel: "noopener noreferrer",

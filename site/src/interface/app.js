@@ -117,6 +117,18 @@ const actions = {
     }
   },
 
+  // Outlook : le lien ouvre la messagerie, ce clic copie la recherche et dit
+  // quoi faire ensuite, sur la ligne même.
+  async copierRecherche(texte, zone) {
+    const t = TEXTES.guide.outlook;
+    try {
+      await navigator.clipboard.writeText(texte);
+      zone.textContent = t.copieFaite;
+    } catch {
+      zone.textContent = t.copieEchec;
+    }
+  },
+
   voirBilanGuide() {
     const declare = lireNombresDeclares();
     const mesure = lireMesure();
