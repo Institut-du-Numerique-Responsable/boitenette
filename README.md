@@ -79,7 +79,9 @@ La messagerie libère la place quand vous videz la corbeille, ou au bout de 30 j
 
 ## Vie privée
 
-L'outil tourne dans votre navigateur, qui parle à la messagerie sans intermédiaire. Le serveur de l'INR sert des fichiers statiques. Il ne reçoit ni email, ni mot de passe, ni jeton de connexion. L'outil n'écrit rien dans le navigateur et ne mesure pas son audience.
+L'outil tourne dans votre navigateur, qui parle à la messagerie sans intermédiaire. Le serveur de l'INR sert des fichiers statiques. Il ne reçoit ni email, ni mot de passe, ni jeton de connexion. L'outil n'écrit rien dans le navigateur.
+
+L'INR mesure la fréquentation avec Matomo, installé sur son serveur, à partir du journal de Nginx : aucun script dans les pages, aucun cookie, adresse IP tronquée. La page [Données personnelles](https://boitenette.institutnr.org/confidentialite/) détaille ce traitement.
 
 ## Messageries
 
@@ -103,6 +105,8 @@ Le code n'utilise ni framework ni étape de compilation. Le dossier `site/` se p
 | `site/src/etat.js` | L'état unique de l'interface et ses transitions. |
 | `site/src/interface/` | Les six écrans et leur enchaînement. |
 | `site/src/textes/fr.js` | Tous les textes affichés. |
+| `site/mentions-legales/`, `site/confidentialite/`, `site/accessibilite/` | Les pages d'information, en HTML sans script. |
+| `infra/` | Configurations Nginx, scripts d'installation et d'import Matomo. |
 | `tests/` | Les tests du moteur, du fournisseur et de l'état. |
 
 Pour brancher une autre messagerie, écrivez un fournisseur qui expose les quatre opérations décrites en tête de `demo.js`.

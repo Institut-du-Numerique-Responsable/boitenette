@@ -51,6 +51,32 @@ ssh ovh-rise 'sudo /bin/bash ~/scripts/boitenette-installer.sh'
 
 Si Nginx refuse une configuration, le script remet la précédente en place et s'arrête.
 
+## Mesure de fréquentation
+
+Matomo, installé sur le même serveur, reçoit le journal de Nginx. Les pages ne chargent aucun script de mesure et ne déposent aucun cookie.
+
+| Élément | Valeur |
+|---|---|
+| Site dans Matomo | « Boîte Nette », identifiant 20 |
+| Compte d'import | `boitenette-importer`, droit d'écriture sur ce seul site |
+| Jeton | `/etc/boitenette-matomo-import.env`, lisible par root seul |
+| Script d'import | `/usr/local/sbin/boitenette-matomo-import.sh`, propriété de root |
+| Planification | `/etc/cron.d/boitenette-matomo-import`, toutes les 15 minutes |
+| Trace des imports | `/var/log/boitenette-matomo-import.log`, huit semaines |
+
+Installation, une seule fois :
+
+```sh
+scp infra/matomo-provision.php ovh-rise:boitenette-matomo-provision.php
+scp infra/matomo-import.sh ovh-rise:boitenette-matomo-import.sh
+scp infra/matomo-installer.sh ovh-rise:scripts/boitenette-matomo-installer.sh
+ssh ovh-rise 'sudo /bin/bash ~/scripts/boitenette-matomo-installer.sh'
+```
+
+Le script garde le site et le jeton s'ils existent déjà. N'affichez jamais le contenu du fichier de jeton dans un diagnostic.
+
+Réglages de l'instance Matomo relevés le 20 décembre 2026 : adresse IP tronquée de deux octets, rapports supprimés après 12 mois, purge du détail des visites désactivée. La page « Données personnelles » du site reprend ces valeurs : mettez-la à jour si elles changent.
+
 ## Vérifier après une livraison
 
 ```sh
@@ -75,7 +101,7 @@ mv -Tf /applis/boitenette/current-suivant /applis/boitenette/current
 
 - **HTTPS imposé.** Le site redirige toute requête HTTP vers HTTPS et envoie l'en-tête HSTS pour un an. Il accepte TLS 1.2 et 1.3. Certbot renouvelle le certificat Let's Encrypt sans intervention.
 - **Isolation.** Aucun autre site ne peut afficher la page dans un cadre ni charger ses fichiers.
-- **Aucun journal des visites.** Le site désactive `access_log`. Nginx écrit les seules erreurs critiques dans `/var/log/nginx/boitenette.error.log`.
+- **Journal des visites réservé à la mesure de fréquentation.** Nginx écrit `/var/log/nginx/boitenette-access.log`. Le script d'import l'envoie à Matomo toutes les 15 minutes, puis le supprime. Nginx écrit aussi les erreurs critiques dans `/var/log/nginx/boitenette.error.log`.
 - **Politique de sécurité stricte.** La page charge ses scripts, ses styles, sa police et ses images depuis son propre domaine. Elle ne contacte aucun autre serveur. Le branchement à Gmail ajoutera les domaines de Google.
 - **Hors des moteurs de recherche.** L'en-tête `X-Robots-Tag: noindex` reste en place tant que l'outil est un prototype. Retirez-le à l'ouverture au public.
 - **Cache.** Le navigateur revalide la page, les scripts et les styles à chaque visite. Il garde la police et les logos 30 jours.

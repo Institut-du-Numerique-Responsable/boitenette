@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accessibilité | Boîte Nette</title>
+  <meta name="description" content="État de l'accessibilité de Boîte Nette et moyen de signaler un défaut.">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+
+  <header class="entete">
+    <div class="largeur entete-contenu">
+      <img class="logo-dcd" src="../images/logo-dcd-blanc.webp" alt="Digital Cleanup Day" width="83" height="64">
+      <div>
+        <p class="marque"><a href="../">Boîte Nette</a></p>
+        <p class="origine">L'outil du Digital Cleanup Day pour alléger sa messagerie</p>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenu" class="largeur page">
+    <h1>Accessibilité</h1>
+    <p class="mise-a-jour">Mise à jour : 20 décembre 2026</p>
+
+    <h2>État</h2>
+    <p>Aucun audit de conformité au référentiel général d'amélioration de l'accessibilité (RGAA) n'a encore eu lieu. L'INR ne déclare donc aucun niveau de conformité pour ce prototype.</p>
+
+    <h2>Ce que l'outil prévoit</h2>
+    <ul>
+      <li>un lien d'évitement vers le contenu ;</li>
+      <li>un titre par écran, qui reçoit le focus à chaque changement d'écran ;</li>
+      <li>des boutons, des cases à cocher et des tableaux natifs, avec leurs en-têtes ;</li>
+      <li>l'annonce de la progression et du résultat aux lecteurs d'écran ;</li>
+      <li>un contour de focus visible ;</li>
+      <li>une mise en page sans défilement horizontal à 320 pixels de large ;</li>
+      <li>aucune animation imposée.</li>
+    </ul>
+
+    <h2>Contrastes mesurés</h2>
+    <ul>
+      <li>texte principal sur le fond de page : 13,4 ;</li>
+      <li>texte secondaire sur le fond de page : 6,0 ;</li>
+      <li>texte blanc du bouton principal sur le rose : 3,2. Ce texte est en gras à 19 pixels, taille à partir de laquelle un rapport de 3 suffit.</li>
+    </ul>
+
+    <h2>Ce qui reste à vérifier</h2>
+    <ul>
+      <li>le parcours complet au clavier seul ;</li>
+      <li>la restitution par un lecteur d'écran ;</li>
+      <li>l'affichage à 200 % de zoom ;</li>
+      <li>les navigateurs autres que Chrome.</li>
+    </ul>
+
+    <h2>Défauts connus</h2>
+    <ul>
+      <li>Après « Garder cet email » sur le dernier email d'une catégorie, le focus retourne en haut de page.</li>
+      <li>Le tableau du bilan n'a pas de titre.</li>
+    </ul>
+
+    <h2>Signaler un défaut</h2>
+    <p>Si une page vous bloque, écrivez à <a href="mailto:contact@institutnr.org">contact@institutnr.org</a> en précisant la page et votre matériel. Vous pouvez aussi ouvrir un signalement sur <a href="https://github.com/Institut-du-Numerique-Responsable/boitenette/issues">le dépôt du projet</a>.</p>
+
+    <p><a href="../">Revenir à l'outil</a></p>
+  </main>
+
+  <footer class="pied-de-page">
+    <div class="largeur">
+      <p>Prototype. Logiciel libre sous licence EUPL-1.2. <a href="https://github.com/Institut-du-Numerique-Responsable/boitenette">Code source</a></p>
+      <nav aria-label="Informations légales">
+        <ul>
+          <li><a href="../mentions-legales/">Mentions légales</a></li>
+          <li><a href="../confidentialite/">Données personnelles</a></li>
+          <li><a href="../accessibilite/">Accessibilité</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
