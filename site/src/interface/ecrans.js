@@ -280,6 +280,7 @@ export function rendreGuide(etat, vue, actions) {
   const choisies = typesCoches(vue);
   return el("div", { class: "ecran large" },
     titre(t.titre),
+    el("p", {}, t.intro, el("a", { href: "questions/" }, t.introLien), "."),
     el("div", { class: "guide" },
       el("div", { class: "guide-principal" },
         el("p", { class: "saisie" },

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { etatInitial, transition } from "../site/src/etat.js";
+import { etatDepart, etatInitial, transition } from "../site/src/etat.js";
 import { nombre } from "../site/src/moteur.js";
 
 function analyseDeTest() {
@@ -162,7 +162,18 @@ test("le parcours sans connexion va de l'accueil au guide, puis au bilan déclar
   const retour = transition(bilan, { type: "RETOUR_GUIDE" });
   assert.equal(retour.ecran, "guide");
   assert.deepEqual(retour.declare, { publicites: 12 });
-  assert.equal(transition(retour, { type: "RETOUR_ACCUEIL" }).ecran, "accueil");
+  // Recommencer depuis le guide vide les nombres et reste sur le guide.
+  const neuf = transition(retour, { type: "RETOUR_ACCUEIL" });
+  assert.equal(neuf.ecran, "guide");
+  assert.deepEqual(neuf.declare, {});
+});
+
+test("l'outil s'ouvre sur le guide, sans écran d'accueil à franchir", () => {
+  const depart = etatDepart();
+  assert.equal(depart.ecran, "guide");
+  assert.equal(depart.mode, "guide");
+  assert.equal(depart.messagerie, "gmail");
+  assert.deepEqual(depart.declare, {});
 });
 
 test("un bilan déclaré sans aucun nombre reste sur le guide avec un message", () => {

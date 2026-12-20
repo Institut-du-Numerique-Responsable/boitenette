@@ -8,7 +8,7 @@ L'Institut du Numérique Responsable (INR) développe cet outil pour le Digital 
 
 | Étape | État |
 |---|---|
-| Parcours automatique sur une boîte fictive | Code conservé et testé, retiré de l'accueil |
+| Parcours automatique sur une boîte fictive | Code conservé et testé, retiré de l'interface |
 | Parcours sans connexion : recherches ouvertes dans Gmail (une par type ou groupées), recherches à copier pour Outlook.com et Microsoft 365, mots à chercher pour huit autres messageries, suppression par la personne, bilan mesuré (espace occupé avant et après) ou estimé | Fait, en ligne. Sans limite d'utilisateurs ni vérification de Google |
 | Fournisseur Gmail et connexion Google | Code écrit et testé sur une fausse API. Inactif tant qu'aucun identifiant Google n'est configuré |
 | Essai sur de vrais comptes Gmail de test | À faire |
@@ -30,7 +30,7 @@ cd boitenette
 python3 -m http.server --directory site 8000
 ```
 
-Ouvrez `http://localhost:8000`, puis cliquez sur « Nettoyer ma boîte ».
+Ouvrez `http://localhost:8000` : l'outil s'ouvre sur l'écran de nettoyage.
 
 Pour lancer les 106 tests, avec Node.js 20 ou plus :
 

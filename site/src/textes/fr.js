@@ -47,6 +47,8 @@ export const TEXTES = {
 
   guide: {
     titre: "Nettoyez votre boîte, type par type",
+    intro: "Boîte Nette retrouve neuf types d'emails qui ont fini de servir. Vous les supprimez vous-même dans votre messagerie : l'outil n'y accède pas. ",
+    introLien: "Ce que l'outil appelle un email inutile",
     messagerie: "Votre messagerie",
     colonneType: "Type d'emails",
     colonneMots: "Mots à chercher",
@@ -141,7 +143,7 @@ export const TEXTES = {
     logicielLien: "Nettoyer ses e-mails",
     bilan: "Voir mon bilan",
     aucunNombre: "Notez au moins un nombre d'emails supprimés, ou l'espace occupé avant et après, pour afficher votre bilan.",
-    recommencer: "Revenir à l'accueil",
+    recommencer: "Tout effacer",
   },
 
   bilanGuide: {
@@ -159,7 +161,7 @@ export const TEXTES = {
     conseilMesure: "Pour un poids exact, relevez l'espace occupé affiché par votre messagerie avant et après le nettoyage.",
     corbeille: "Votre messagerie libère la place quand vous videz la corbeille. Gmail la vide de lui-même au bout de 30 jours.",
     corriger: "Corriger mes nombres",
-    recommencer: "Revenir à l'accueil",
+    recommencer: "Recommencer à zéro",
     annonce: (nombre, poids) => `Bilan : ${nombre} emails supprimés, environ ${poids}.`,
   },
 

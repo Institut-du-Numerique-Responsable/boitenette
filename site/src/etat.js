@@ -25,6 +25,11 @@ export function etatInitial() {
   };
 }
 
+// L'outil s'ouvre sur le guide : aucun écran d'accueil à franchir.
+export function etatDepart() {
+  return { ...etatInitial(), ecran: "guide", mode: "guide" };
+}
+
 function nombreCoche(etat) {
   return etat.analyse.categories
     .filter((categorie) => etat.coches.has(categorie.id))
@@ -114,6 +119,8 @@ export function transition(etat, action) {
       // Pendant le nettoyage, des emails sont déjà partis à la corbeille :
       // l'écran suivant est le bilan, qui seul permet de les en sortir.
       if (etat.ecran === "nettoyage") return etat;
+      // Depuis le guide, recommencer vide les nombres et reste sur le guide.
+      if (etat.mode === "guide") return etatDepart();
       return etatInitial();
 
     default:

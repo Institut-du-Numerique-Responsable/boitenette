@@ -6,7 +6,7 @@
 
 import { CATALOGUE } from "../catalogue.js";
 import { analyser, annuler, nettoyer, nombre } from "../moteur.js";
-import { etatInitial, transition } from "../etat.js";
+import { etatDepart, transition } from "../etat.js";
 import { CONFIG } from "../config.js";
 import { demanderJeton, retirerAcces } from "../connexion-google.js";
 import { creerFournisseurDemo } from "../fournisseurs/demo.js";
@@ -23,7 +23,7 @@ const PAS_LISTE = 25;
 const principal = document.querySelector("main");
 const annonce = document.getElementById("annonce");
 
-let etat = etatInitial();
+let etat = etatDepart();
 let vue = nouvelleVue();
 let fournisseur = null;
 let controleur = null;
@@ -342,6 +342,8 @@ const actions = {
   retourAccueil() {
     controleur?.abort();
     const avant = etat;
+    // Recommencer le guide décoche aussi les types réunis dans une recherche.
+    if (etat.mode === "guide") vue = nouvelleVue();
     appliquer({ type: "RETOUR_ACCUEIL" });
     // Le retour est refusé pendant un nettoyage : le jeton sert encore.
     if (etat !== avant || etat.ecran === "accueil") oublierJeton();
