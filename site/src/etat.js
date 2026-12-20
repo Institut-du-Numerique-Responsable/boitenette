@@ -12,6 +12,8 @@ export function etatInitial() {
     mode: null,
     // Nombres d'emails supprimés que la personne déclare, par catégorie.
     declare: {},
+    // Messagerie choisie dans le guide.
+    messagerie: "gmail",
     progression: null,
     analyse: null,
     coches: new Set(),
@@ -37,11 +39,17 @@ export function transition(etat, action) {
       if (etat.ecran !== "accueil") return etat;
       return { ...etatInitial(), ecran: "guide", mode: "guide" };
 
+    case "MESSAGERIE_CHOISIE":
+      if (etat.ecran !== "guide") return etat;
+      return { ...etat, messagerie: action.id, declare: { ...etat.declare, ...action.declare }, erreur: null };
+
     case "BILAN_DECLARE": {
       if (etat.ecran !== "guide") return etat;
-      const total = Object.values(action.declare).reduce((somme, nombre) => somme + nombre, 0);
-      if (total === 0) return { ...etat, declare: action.declare, erreur: action.messageVide };
-      return { ...etat, ecran: "bilanGuide", declare: action.declare, erreur: null };
+      // Les nombres notés sous une autre messagerie restent acquis.
+      const declare = { ...etat.declare, ...action.declare };
+      const total = Object.values(declare).reduce((somme, nombre) => somme + nombre, 0);
+      if (total === 0) return { ...etat, declare, erreur: action.messageVide };
+      return { ...etat, ecran: "bilanGuide", declare, erreur: null };
     }
 
     case "RETOUR_GUIDE":

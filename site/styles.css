@@ -252,6 +252,13 @@ a.bouton {
 
 .saisie { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; font-weight: 700; }
 
+/* « hidden » l'emporte sur l'affichage des liens présentés en bouton. */
+[hidden] { display: none !important; }
+
+.mots { align-items: center; }
+.type .case { margin: 1rem 0; }
+
+.saisie select,
 .saisie input {
   min-height: 3rem;
   box-sizing: border-box;

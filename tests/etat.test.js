@@ -171,3 +171,13 @@ test("un bilan déclaré sans aucun nombre reste sur le guide avec un message", 
   assert.equal(etat.ecran, "guide");
   assert.equal(etat.erreur, "aucun nombre");
 });
+
+test("le guide retient la messagerie choisie et les nombres déjà notés", () => {
+  const guide = transition(etatInitial(), { type: "GUIDE_OUVERT" });
+  assert.equal(guide.messagerie, "gmail");
+  const etat = transition(guide, { type: "MESSAGERIE_CHOISIE", id: "outlook", declare: { publicites: 3 } });
+  assert.equal(etat.ecran, "guide");
+  assert.equal(etat.messagerie, "outlook");
+  assert.deepEqual(etat.declare, { publicites: 3 });
+  assert.equal(transition(etatInitial(), { type: "MESSAGERIE_CHOISIE", id: "outlook", declare: {} }).messagerie, "gmail");
+});

@@ -8,8 +8,8 @@ L'Institut du Numérique Responsable (INR) développe cet outil pour le Digital 
 
 | Étape | État |
 |---|---|
-| Parcours sur une boîte fictive, devenu le tutoriel | Fait, en ligne |
-| Parcours sans connexion : recherches ouvertes dans Gmail, suppression par la personne, bilan déclaré | Fait, en ligne. Sans limite d'utilisateurs ni vérification de Google |
+| Parcours automatique sur une boîte fictive | Code conservé et testé, retiré de l'accueil |
+| Parcours sans connexion : recherches ouvertes dans Gmail (une par type ou groupées), mots à chercher pour neuf autres messageries, suppression par la personne, bilan déclaré | Fait, en ligne. Sans limite d'utilisateurs ni vérification de Google |
 | Fournisseur Gmail et connexion Google | Code écrit et testé sur une fausse API. Inactif tant qu'aucun identifiant Google n'est configuré |
 | Essai sur de vrais comptes Gmail de test | À faire |
 | Dossier de vérification auprès de Google | À faire |
@@ -30,9 +30,9 @@ cd boitenette
 python3 -m http.server --directory site 8000
 ```
 
-Ouvrez `http://localhost:8000`, puis cliquez sur « Analyser la boîte fictive ».
+Ouvrez `http://localhost:8000`, puis cliquez sur « Nettoyer ma boîte ».
 
-Pour lancer les 84 tests, avec Node.js 20 ou plus :
+Pour lancer les 89 tests, avec Node.js 20 ou plus :
 
 ```bash
 npm test

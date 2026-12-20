@@ -6,7 +6,9 @@ import { TEXTES } from "../textes/fr.js";
 import { formaterNombre, formaterPoids } from "../format.js";
 import { nombre, poids } from "../moteur.js";
 import { CATALOGUE } from "../catalogue.js";
-import { bilanDeclare, lienGmail, lireNombre, rechercheGmail } from "../guide.js";
+import {
+  MESSAGERIES, bilanDeclare, lienGmail, lienGmailGroupe, lireNombre, rechercheGmail, rechercheGroupee,
+} from "../guide.js";
 
 const SITE_DCD = "https://digital-cleanup-day.fr";
 
@@ -101,58 +103,152 @@ export function rendreAccueil(etat, vue, actions) {
       }, t.guider),
       actions.gmailDisponible && el("button", {
         id: "connecter", type: "button", "aria-describedby": "aide-connecter", surClic: actions.connecter,
-      }, t.connecter),
-      el("button", {
-        id: "demarrer", type: "button", "aria-describedby": "aide-tutoriel", surClic: actions.demarrerAnalyse,
-      }, t.tutoriel)),
-    el("p", { id: "aide-tutoriel", class: "aide" }, t.avisTutoriel),
+      }, t.connecter)),
   );
 }
 
 // Lit les nombres saisis dans le guide. L'écran ne se redessine pas à chaque
-// frappe : l'état les reçoit au moment du bilan.
+// frappe : l'état les reçoit au changement de messagerie et au bilan.
 export function lireNombresDeclares() {
   const declare = {};
-  for (const categorie of CATALOGUE.categories) {
-    declare[categorie.id] = lireNombre(document.getElementById(`nombre-${categorie.id}`)?.value ?? "");
+  for (const id of [...CATALOGUE.categories.map((categorie) => categorie.id), "groupe"]) {
+    const champ = document.getElementById(`nombre-${id}`);
+    if (champ) declare[id] = lireNombre(champ.value);
   }
   return declare;
 }
 
+function champNombre(etat, id, libelle) {
+  const t = TEXTES.guide;
+  return [
+    el("p", { class: "saisie" },
+      el("label", { for: `nombre-${id}` }, t.nombre),
+      el("input", {
+        id: `nombre-${id}`, type: "text", inputmode: "numeric", autocomplete: "off", size: "8",
+        "aria-label": t.nombreDe(libelle), "aria-describedby": `aide-nombre-${id}`,
+        value: etat.declare[id] ? String(etat.declare[id]) : "",
+      })),
+    el("p", { id: `aide-nombre-${id}`, class: "aide" }, t.nombreAide),
+  ];
+}
+
+function boutonCopier(id, texte, libelle, libelleAccessible, actions) {
+  return el("button", {
+    id, type: "button", class: "discret", "aria-label": libelleAccessible,
+    surClic: (evenement) => actions.copier(texte(), evenement.currentTarget),
+  }, libelle);
+}
+
+// Met à jour le bloc de la recherche groupée sans redessiner l'écran : les
+// nombres déjà saisis restent en place.
+function majGroupe(vue) {
+  const t = TEXTES.guide;
+  const choisies = CATALOGUE.categories.filter((categorie) => vue.groupe.has(categorie.id));
+  const lien = document.getElementById("ouvrir-groupe");
+  const copier = document.getElementById("copier-groupe");
+  const resume = document.getElementById("resume-groupe");
+  if (!lien || !copier || !resume) return;
+  lien.hidden = choisies.length === 0;
+  copier.hidden = choisies.length === 0;
+  if (choisies.length > 0) lien.href = lienGmailGroupe(choisies.map((categorie) => categorie.criteres));
+  else lien.removeAttribute("href");
+  resume.textContent = choisies.length > 0
+    ? t.groupeChoix(choisies.map((categorie) => libelleDe(categorie.id)).join(", "))
+    : t.groupeVide;
+}
+
+function rechercheDuGroupe(vue) {
+  const choisies = CATALOGUE.categories.filter((categorie) => vue.groupe.has(categorie.id));
+  return choisies.length > 0 ? rechercheGroupee(choisies.map((categorie) => categorie.criteres)) : "";
+}
+
+function carteGmail(etat, vue, actions, categorie) {
+  const t = TEXTES.guide;
+  const libelle = libelleDe(categorie.id);
+  const recherche = rechercheGmail(categorie.criteres);
+  return el("section", { class: "type", "aria-labelledby": `type-${categorie.id}` },
+    el("h2", { id: `type-${categorie.id}` }, libelle),
+    el("p", { class: "regle" }, TEXTES.categories[categorie.id].regle),
+    el("p", { class: "actions" },
+      el("a", {
+        id: `ouvrir-${categorie.id}`, class: "bouton", href: lienGmail(categorie.criteres),
+        target: "_blank", rel: "noopener noreferrer", "aria-label": t.ouvrirDe(libelle),
+      }, t.ouvrir),
+      boutonCopier(`copier-${categorie.id}`, () => recherche, t.copier, t.copierDe(libelle), actions)),
+    el("p", { class: "aide" }, t.recherche, " ", el("code", { class: "recherche" }, recherche)),
+    el("p", { class: "case" },
+      el("input", {
+        id: `grouper-${categorie.id}`, type: "checkbox", checked: vue.groupe.has(categorie.id),
+        "aria-label": t.grouperDe(libelle),
+        surChangement: (evenement) => {
+          if (evenement.currentTarget.checked) vue.groupe.add(categorie.id);
+          else vue.groupe.delete(categorie.id);
+          majGroupe(vue);
+        },
+      }),
+      el("label", { for: `grouper-${categorie.id}` }, t.grouper)),
+    champNombre(etat, categorie.id, libelle),
+  );
+}
+
+function carteAutre(etat, actions, categorie) {
+  const t = TEXTES.guide;
+  const libelle = libelleDe(categorie.id);
+  const type = t.autre.types[categorie.id];
+  return el("section", { class: "type", "aria-labelledby": `type-${categorie.id}` },
+    el("h2", { id: `type-${categorie.id}` }, libelle),
+    el("p", { class: "regle" }, TEXTES.categories[categorie.id].regle),
+    type.mots.length > 0 && el("p", { class: "actions mots" },
+      el("span", {}, t.autre.mots),
+      type.mots.map((mot, rang) => boutonCopier(
+        `copier-${categorie.id}-${rang}`, () => mot, mot, t.autre.copierMot(mot), actions))),
+    el("p", {}, type.conseil),
+    champNombre(etat, categorie.id, libelle),
+  );
+}
+
 export function rendreGuide(etat, vue, actions) {
   const t = TEXTES.guide;
+  const messagerie = MESSAGERIES.find((m) => m.id === etat.messagerie) ?? MESSAGERIES[0];
+  const gmail = messagerie.id === "gmail";
+  const propre = gmail ? t.gmail : t.autre;
+  const choisies = CATALOGUE.categories.filter((categorie) => vue.groupe.has(categorie.id));
   return el("div", { class: "ecran" },
     titre(t.titre),
-    el("p", {}, t.chapeau),
-    el("h2", {}, t.titreEtapes),
-    el("ol", {}, t.etapes.map((etape) => el("li", {}, etape))),
-    CATALOGUE.categories.map((categorie) => {
-      const libelle = libelleDe(categorie.id);
-      const recherche = rechercheGmail(categorie.criteres);
-      return el("section", { class: "type", "aria-labelledby": `type-${categorie.id}` },
-        el("h2", { id: `type-${categorie.id}` }, libelle),
-        el("p", { class: "regle" }, TEXTES.categories[categorie.id].regle),
-        el("p", { class: "actions" },
-          el("a", {
-            id: `ouvrir-${categorie.id}`, class: "bouton", href: lienGmail(categorie.criteres),
-            target: "_blank", rel: "noopener noreferrer", "aria-label": t.ouvrirDe(libelle),
-          }, t.ouvrir),
-          el("button", {
-            id: `copier-${categorie.id}`, type: "button", class: "discret", "aria-label": t.copierDe(libelle),
-            surClic: (evenement) => actions.copierRecherche(recherche, evenement.currentTarget),
-          }, t.copier)),
-        el("p", { class: "aide" }, t.recherche, " ", el("code", { class: "recherche" }, recherche)),
-        el("p", { class: "saisie" },
-          el("label", { for: `nombre-${categorie.id}` }, t.nombre),
-          el("input", {
-            id: `nombre-${categorie.id}`, type: "text", inputmode: "numeric", autocomplete: "off", size: "8", "aria-label": t.nombreDe(libelle),
-            value: etat.declare[categorie.id] ? String(etat.declare[categorie.id]) : "",
-          })),
-      );
-    }),
-    el("p", { class: "aide" }, t.plusieursComptes),
-    el("h2", {}, t.titreAutres),
-    el("p", {}, t.autres, el("a", { href: `${SITE_DCD}/guides/e-mails/` }, t.autresLien), "."),
+    el("p", { class: "saisie" },
+      el("label", { for: "messagerie" }, t.messagerie),
+      el("select", {
+        id: "messagerie",
+        surChangement: (evenement) => actions.choisirMessagerie(evenement.currentTarget.value),
+      }, MESSAGERIES.map((m) => el("option", { value: m.id, selected: m.id === messagerie.id }, m.nom)))),
+    el("p", {}, gmail ? propre.chapeau : (messagerie.adresse ? propre.chapeau(messagerie.nom) : propre.chapeauSansNom)),
+    !gmail && messagerie.adresse && el("p", { class: "actions" },
+      el("a", {
+        id: "ouvrir-messagerie", class: "bouton", href: messagerie.adresse, target: "_blank", rel: "noopener noreferrer",
+      }, propre.ouvrir(messagerie.nom))),
+    el("h2", {}, propre.titreEtapes),
+    el("ol", {}, propre.etapes.map((etape) => el("li", {}, etape))),
+    CATALOGUE.categories.map((categorie) => (gmail
+      ? carteGmail(etat, vue, actions, categorie)
+      : carteAutre(etat, actions, categorie))),
+    gmail && el("section", { class: "type", "aria-labelledby": "titre-groupe" },
+      el("h2", { id: "titre-groupe" }, t.titreGroupe),
+      el("p", {}, t.groupe),
+      el("p", { id: "resume-groupe", class: "regle", "aria-live": "polite" },
+        choisies.length > 0 ? t.groupeChoix(choisies.map((categorie) => libelleDe(categorie.id)).join(", ")) : t.groupeVide),
+      el("p", { class: "actions" },
+        el("a", {
+          id: "ouvrir-groupe", class: "bouton", target: "_blank", rel: "noopener noreferrer",
+          hidden: choisies.length === 0,
+          href: choisies.length > 0 ? lienGmailGroupe(choisies.map((categorie) => categorie.criteres)) : null,
+        }, t.ouvrirGroupe),
+        el("button", {
+          id: "copier-groupe", type: "button", class: "discret", hidden: choisies.length === 0,
+          surClic: (evenement) => actions.copier(rechercheDuGroupe(vue), evenement.currentTarget),
+        }, t.copierGroupe)),
+      champNombre(etat, "groupe", libelleDe("groupe"))),
+    gmail && el("p", { class: "aide" }, t.plusieursComptes),
+    el("p", {}, t.logiciel, el("a", { href: `${SITE_DCD}/guides/e-mails/` }, t.logicielLien), "."),
     etat.erreur && el("p", { id: "erreur-guide", class: "alerte", role: "alert" }, etat.erreur),
     el("p", { class: "actions" },
       el("button", { id: "voir-bilan", type: "button", class: "principal", surClic: actions.voirBilanGuide }, t.bilan),

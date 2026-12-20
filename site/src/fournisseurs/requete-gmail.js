@@ -31,7 +31,8 @@ const TRADUCTIONS = {
   fichierJoint: (valeur) => groupe("filename", [valeur]).replace(/[()]/g, ""),
 };
 
-export function construireRequete(criteres) {
+// Les critères seuls, sans les protections.
+export function construireCriteres(criteres) {
   for (const cle of Object.keys(criteres)) {
     if (!(cle in TRADUCTIONS)) throw new Error(`Critère inconnu : ${cle}`);
   }
@@ -41,6 +42,9 @@ export function construireRequete(criteres) {
     const morceau = traduire(criteres[cle]);
     if (morceau) morceaux.push(morceau);
   }
-  morceaux.push(PROTECTIONS);
   return morceaux.join(" ");
+}
+
+export function construireRequete(criteres) {
+  return [construireCriteres(criteres), PROTECTIONS].filter(Boolean).join(" ");
 }

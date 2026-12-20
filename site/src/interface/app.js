@@ -40,7 +40,11 @@ function oublierJeton() {
 }
 
 function nouvelleVue() {
-  return { ouvertes: new Set(), charges: new Map(), enChargement: new Set(), erreurListe: null, pas: PAS_LISTE };
+  return {
+    ouvertes: new Set(), charges: new Map(), enChargement: new Set(), erreurListe: null, pas: PAS_LISTE,
+    // Types cochés pour la recherche groupée du guide.
+    groupe: new Set(),
+  };
 }
 
 function annoncer(texte) {
@@ -88,13 +92,20 @@ const actions = {
   // Guide sans connexion : la personne supprime elle-même dans Gmail.
   ouvrirGuide() {
     if (etat.ecran !== "accueil" || connexionEnCours) return;
+    vue = nouvelleVue();
     entrerDansHistorique();
     appliquer({ type: "GUIDE_OUVERT" });
   },
 
-  async copierRecherche(recherche, bouton) {
+  // Changer de messagerie redessine le guide : les nombres saisis passent
+  // d'abord dans l'état.
+  choisirMessagerie(id) {
+    appliquer({ type: "MESSAGERIE_CHOISIE", id, declare: lireNombresDeclares() }, { focusImpose: "messagerie" });
+  },
+
+  async copier(texte, bouton) {
     try {
-      await navigator.clipboard.writeText(recherche);
+      await navigator.clipboard.writeText(texte);
       bouton.textContent = TEXTES.guide.copiee;
       annoncer(TEXTES.guide.copieAnnonce);
     } catch {

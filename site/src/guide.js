@@ -2,7 +2,23 @@
 // supprime elle-même dans Gmail puis déclare ce qu'elle a supprimé.
 // Fonctions pures, sans accès au réseau ni à la page.
 
-import { construireRequete } from "./fournisseurs/requete-gmail.js";
+import { PROTECTIONS, construireCriteres, construireRequete } from "./fournisseurs/requete-gmail.js";
+
+// Messageries proposées dans le guide. Gmail seul accepte une recherche dans
+// l'adresse ; pour les autres, l'outil ouvre la messagerie et donne des mots
+// à chercher.
+export const MESSAGERIES = [
+  { id: "gmail", nom: "Gmail", adresse: "https://mail.google.com/" },
+  { id: "outlook", nom: "Outlook, Hotmail ou Live", adresse: "https://outlook.live.com/mail/" },
+  { id: "yahoo", nom: "Yahoo Mail", adresse: "https://mail.yahoo.com/" },
+  { id: "orange", nom: "Orange", adresse: "https://messagerie.orange.fr/" },
+  { id: "free", nom: "Free", adresse: "https://webmail.free.fr/" },
+  { id: "laposte", nom: "La Poste", adresse: "https://www.laposte.net/accueil" },
+  { id: "sfr", nom: "SFR", adresse: "https://webmail.sfr.fr/" },
+  { id: "icloud", nom: "iCloud", adresse: "https://www.icloud.com/mail" },
+  { id: "proton", nom: "Proton Mail", adresse: "https://mail.proton.me/" },
+  { id: "autre", nom: "Une autre messagerie", adresse: null },
+];
 
 // Poids moyen d'un email, en octets : l'hypothèse du calculateur du Digital
 // Cleanup Day (75 Ko par email).
@@ -18,7 +34,23 @@ export function rechercheGmail(criteres) {
 // Gmail lit la recherche dans le fragment de l'adresse : elle ne part vers
 // aucun serveur. « u/0 » désigne le premier compte ouvert dans le navigateur.
 export function lienGmail(criteres) {
-  return `https://mail.google.com/mail/u/0/#search/${encodeURIComponent(rechercheGmail(criteres))}`;
+  return lienDeRecherche(rechercheGmail(criteres));
+}
+
+function lienDeRecherche(recherche) {
+  return `https://mail.google.com/mail/u/0/#search/${encodeURIComponent(recherche)}`;
+}
+
+// Plusieurs types en une seule recherche. Dans Gmail, des accolades réunissent
+// des termes par « ou » ; les protections s'appliquent à l'ensemble.
+export function rechercheGroupee(listeCriteres) {
+  if (listeCriteres.length === 1) return rechercheGmail(listeCriteres[0]);
+  const groupes = listeCriteres.map((criteres) => `(${construireCriteres(criteres)})`);
+  return `{${groupes.join(" ")}} ${PROTECTIONS}`;
+}
+
+export function lienGmailGroupe(listeCriteres) {
+  return lienDeRecherche(rechercheGroupee(listeCriteres));
 }
 
 // Lit un nombre saisi à la main : espaces admis, partie entière seule.
@@ -38,6 +70,9 @@ export function bilanDeclare(catalogue, declare) {
     const poidsUnitaire = Math.max(categorie.criteres.tailleMin ?? 0, POIDS_MOYEN);
     categories.push({ id: categorie.id, nombre, poids: nombre * poidsUnitaire });
   }
+  // La recherche groupée mêle les types : elle compte au poids moyen.
+  const groupe = lireNombre(declare.groupe ?? 0);
+  if (groupe > 0) categories.push({ id: "groupe", nombre: groupe, poids: groupe * POIDS_MOYEN });
   return {
     categories,
     nombre: categories.reduce((somme, categorie) => somme + categorie.nombre, 0),
