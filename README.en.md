@@ -41,7 +41,7 @@ python3 -m http.server --directory site 8000
 
 Open `http://localhost:8000`: the tool opens on the cleanup screen.
 
-To run the 106 tests, with Node.js 20 or later:
+To run the 107 tests, with Node.js 20 or later:
 
 ```bash
 npm test
