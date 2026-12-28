@@ -5,6 +5,8 @@
   </picture>
 </p>
 
+🇬🇧 [English version](README.en.md)
+
 # Boîte Nette
 
 Boîte Nette aide chacun à vider sa messagerie des emails devenus inutiles. L'outil montre ce qu'il a trouvé, met à la corbeille ce que vous choisissez, puis affiche le nombre d'emails et une estimation du poids libéré.
