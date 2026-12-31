@@ -1,3 +1,12 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/.github/main/profile/assets/inr-logo-horizontal-blanc.svg">
+    <img src="https://raw.githubusercontent.com/Institut-du-Numerique-Responsable/.github/main/profile/assets/inr-logo-horizontal-couleur.svg" alt="Institut du Numérique Responsable" width="300">
+  </picture>
+</p>
+
+🇬🇧 [English version](README.en.md)
+
 # Boîte Nette
 
 Boîte Nette aide chacun à vider sa messagerie des emails devenus inutiles. L'outil montre ce qu'il a trouvé, met à la corbeille ce que vous choisissez, puis affiche le nombre d'emails et une estimation du poids libéré.
@@ -32,7 +41,7 @@ python3 -m http.server --directory site 8000
 
 Ouvrez `http://localhost:8000` : l'outil s'ouvre sur l'écran de nettoyage.
 
-Pour lancer les 106 tests, avec Node.js 20 ou plus :
+Pour lancer les 107 tests, avec Node.js 20 ou plus :
 
 ```bash
 npm test
