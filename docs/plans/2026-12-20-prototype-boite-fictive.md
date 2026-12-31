@@ -25,7 +25,7 @@
 - Tailles en octets, unités décimales : 1 Ko = 1 000 octets, 1 Mo = 1 000 000 octets.
 - Accessibilité : parcours complet au clavier, focus visible, progression annoncée dans une zone `aria-live="polite"`, tableau avec `<th scope>`, contraste AA, aucune animation imposée.
 - Noms de fichiers, de fonctions et de variables en français, sans accent.
-- Commits au nom de Guillaume G. `<guillaume.gallon@gmail.com>`, sans mention d'un outil d'IA. Vérifier `git config user.name`, `git config user.email` et `gh auth status` (compte `gridboy`) avant chaque commit.
+- Commits au nom de Guillaume G. `<1760659+gridboy@users.noreply.github.com>`. Vérifier `git config user.name`, `git config user.email` et `gh auth status` (compte `gridboy`) avant chaque commit.
 
 ## Structure des fichiers
 
