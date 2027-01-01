@@ -13,7 +13,7 @@ Nginx sert Boîte Nette en fichiers statiques depuis le serveur OVH Rise de l'IN
 | Configuration Nginx | `/etc/nginx/sites-available/boitenette` |
 | Script d'installation | `infra/installer.sh`, copié dans `~/scripts/boitenette-installer.sh` |
 
-Le serveur autorise `sudo` sans mot de passe pour `/bin/bash ~/scripts/*.sh`, sans argument. L'étape à exécuter passe donc par le fichier `~/boitenette-etape`.
+`sudo` demande le mot de passe d'un administrateur, d'où l'option `-t` de `ssh`. Le script ne prend pas d'argument : il lit l'étape à exécuter dans le fichier `~/boitenette-etape`.
 
 ## Publier une version
 
@@ -27,7 +27,7 @@ git archive HEAD site | tar -x -C "$tmp"
 rsync -az --delete "$tmp/site/" ovh-rise:boitenette-release/
 scp infra/installer.sh ovh-rise:scripts/boitenette-installer.sh
 ssh ovh-rise "echo $id > boitenette-release-id && echo publier > boitenette-etape"
-ssh ovh-rise 'sudo /bin/bash ~/scripts/boitenette-installer.sh'
+ssh -t ovh-rise 'sudo /bin/bash ~/scripts/boitenette-installer.sh'
 ```
 
 `git archive` livre les fichiers du commit, sans les modifications en cours. Le script refuse un identifiant déjà publié, bascule le lien `current` d'un seul geste, puis garde la version active et la précédente.
@@ -38,7 +38,7 @@ ssh ovh-rise 'sudo /bin/bash ~/scripts/boitenette-installer.sh'
 
    ```sh
    scp infra/boitenette-http.nginx.conf infra/boitenette.nginx.conf ovh-rise:
-   ssh ovh-rise 'echo preparer > boitenette-etape && sudo /bin/bash ~/scripts/boitenette-installer.sh'
+   ssh -t ovh-rise 'echo preparer > boitenette-etape && sudo /bin/bash ~/scripts/boitenette-installer.sh'
    ```
 
 2. **DNS.** Dans la zone `institutnr.org`, chez OVH, créez l'enregistrement `boitenette` de type A vers `213.32.46.157`. Sans lui, le nom suit l'enregistrement générique de la zone et pointe vers un autre serveur.
@@ -46,7 +46,7 @@ ssh ovh-rise 'sudo /bin/bash ~/scripts/boitenette-installer.sh'
 3. **Certificat, seconde moitié.** Le script vérifie que le nom pointe vers le serveur, demande le certificat à Let's Encrypt, puis installe la configuration HTTPS.
 
    ```sh
-   ssh ovh-rise 'echo activer > boitenette-etape && sudo /bin/bash ~/scripts/boitenette-installer.sh'
+   ssh -t ovh-rise 'echo activer > boitenette-etape && sudo /bin/bash ~/scripts/boitenette-installer.sh'
    ```
 
 Si Nginx refuse une configuration, le script remet la précédente en place et s'arrête.
@@ -70,7 +70,7 @@ Installation, une seule fois :
 scp infra/matomo-provision.php ovh-rise:boitenette-matomo-provision.php
 scp infra/matomo-import.sh ovh-rise:boitenette-matomo-import.sh
 scp infra/matomo-installer.sh ovh-rise:scripts/boitenette-matomo-installer.sh
-ssh ovh-rise 'sudo /bin/bash ~/scripts/boitenette-matomo-installer.sh'
+ssh -t ovh-rise 'sudo /bin/bash ~/scripts/boitenette-matomo-installer.sh'
 ```
 
 Le script garde le site et le jeton s'ils existent déjà. L'import exécute le code de Matomo sous le compte de Matomo, jamais en root, et lit le jeton dans un fichier : il n'apparaît pas dans la liste des processus. N'affichez jamais le contenu du fichier de jeton dans un diagnostic.

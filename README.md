@@ -11,7 +11,7 @@
 
 Boîte Nette aide chacun à vider sa messagerie des emails devenus inutiles. L'outil prépare les recherches, vous supprimez les emails dans votre messagerie, puis il affiche le nombre d'emails que vous avez noté et le poids libéré. Il ne se connecte à aucune boîte.
 
-L'Institut du Numérique Responsable (INR) développe cet outil pour le Digital Cleanup Day. Il rejoindra la boîte à outils du site de l'événement.
+L'Institut du Numérique Responsable (INR) développe cet outil pour le Digital Cleanup Day. Le site de l'événement [le présente](https://digital-cleanup-day.fr/outils/boite-nette/).
 
 ## Où en est le projet
 
