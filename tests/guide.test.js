@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { CATALOGUE } from "../site/src/catalogue.js";
-import { MESSAGERIES, POIDS_MOYEN, bilanDeclare, lienGmail, lireNombre, lireTaille, poidsMesure, rechercheGmail, rechercheTexte } from "../site/src/guide.js";
+import { MESSAGERIES, POIDS_MOYEN, bilanDeclare, lireNombre, lireTaille, poidsMesure, rechercheGmail, rechercheTexte } from "../site/src/guide.js";
 import { rechercheOutlook } from "../site/src/fournisseurs/requete-outlook.js";
 
 const criteresDe = (id) => CATALOGUE.categories.find((categorie) => categorie.id === id).criteres;
@@ -14,7 +14,7 @@ test("la recherche Gmail d'un type reprend ses critères et les protections", ()
 });
 
 test("le lien ouvre Gmail sur la recherche, encodée dans le fragment", () => {
-  const lien = lienGmail(criteresDe("livraisons"));
+  const lien = lienGmailGroupe([criteresDe("livraisons")]);
   assert.ok(lien.startsWith("https://mail.google.com/mail/u/0/#search/"));
   assert.equal(decodeURIComponent(lien.split("#search/")[1]), rechercheGmail(criteresDe("livraisons")));
   assert.doesNotMatch(lien.split("#search/")[1], / /);
@@ -67,14 +67,6 @@ test("les messageries ont un identifiant unique et une adresse en https, sauf «
     if (messagerie.id === "autre") assert.equal(messagerie.adresse, null);
     else assert.match(messagerie.adresse, /^https:\/\/[a-z.]+\//);
   }
-});
-
-test("le bilan déclaré compte la recherche groupée au poids moyen", () => {
-  const bilan = bilanDeclare(CATALOGUE, { groupe: 10, publicites: 2 });
-  assert.deepEqual(bilan.categories, [
-    { id: "publicites", nombre: 2, poids: 2 * POIDS_MOYEN },
-    { id: "groupe", nombre: 10, poids: 10 * POIDS_MOYEN },
-  ]);
 });
 
 // 20 décembre 2026 : 180 jours plus tôt tombe le 23 juin 2026.

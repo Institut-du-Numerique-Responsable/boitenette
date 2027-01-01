@@ -9,27 +9,21 @@
 
 # Boîte Nette
 
-Boîte Nette helps everyone clear their mailbox of emails they no longer need. The tool shows what it has found, moves what you choose to the trash, then displays the number of emails and an estimate of the space freed.
+Boîte Nette helps everyone clear their mailbox of emails they no longer need. The tool prepares the searches, you delete the emails in your own email service, then it displays the number of emails you noted and the space freed. It does not connect to any mailbox.
 
 The Institut du Numérique Responsable (INR) develops this tool for Digital Cleanup Day. It will join the toolbox on the event's website.
 
 ## Project status
 
-| Stage | Status |
-|---|---|
-| Automatic flow on a fictitious mailbox | Code kept and tested, removed from the interface |
-| Flow without sign-in: searches opened in Gmail (one per type or grouped), searches to copy for Outlook.com and Microsoft 365, words to search for in eight other email services, deletion by the user, results measured (space used before and after) or estimated | Done, online. No user limit and no Google verification |
-| Gmail provider and Google sign-in | Code written and tested on a fake API. Inactive until a Google client ID is configured |
-| Trial on real Gmail test accounts | To do |
-| Verification application to Google | To do |
-| Opening to the public | After Google's reply |
-| Connected Outlook | Second version |
+The tool is online: <https://boitenette.institutnr.org/>. It offers:
 
-The prototype runs the complete flow in the browser, on about 9,000 invented emails. It does not connect to any email service.
+- for Gmail, a search per type or a grouped one, opened in a new tab;
+- for Outlook.com and Microsoft 365, searches to copy;
+- for eight other email services, words to search for.
 
-You can try it online: <https://boitenette.institutnr.org/>.
+There is no user limit and no authorisation to give Google.
 
-## Try the prototype
+## Try the tool locally
 
 You need Python 3 to serve the page. The project installs no dependencies.
 
@@ -41,7 +35,7 @@ python3 -m http.server --directory site 8000
 
 Open `http://localhost:8000`: the tool opens on the cleanup screen.
 
-To run the 107 tests, with Node.js 20 or later:
+To run the tests, with Node.js 20 or later:
 
 ```bash
 npm test
@@ -49,13 +43,11 @@ npm test
 
 ## The flow
 
-1. **Analysis.** The tool scans the mailbox and changes nothing. You can stop it.
-2. **Selection.** A table presents each category with its number of emails and its estimated size. No box is ticked in advance. "Voir" (View) lists the emails in a category, and "Garder cet email" (Keep this email) removes one from the selection.
-3. **Confirmation.** The tool restates the number and the size, then waits for your agreement.
-4. **Cleanup.** The tool moves the emails to the trash, in batches.
-5. **Results.** The tool displays what it has moved. "Annuler" (Undo) puts the emails back in their place.
+1. **Email service.** You choose yours. The searches adapt to it.
+2. **Cleanup.** For each type of email, you open or copy the search, then delete what you want in your email service. The tool ticks nothing in advance.
+3. **Results.** You note the numbers of emails deleted, or the space used before and after. The tool displays the total and the space freed.
 
-## What the tool suggests moving to the trash
+## What the tool suggests deleting
 
 | Category | Rule |
 |---|---|
@@ -80,42 +72,29 @@ The results give a number of emails and a size. Two measurements exist.
 
 The geometric mean suits a widely spread quantity such as email size, where small emails far outnumber large ones. It is an assumption of the tool, not measured on real mailboxes.
 
-An email that matches two rules counts only once, in the first category of the table. The file [`site/src/catalogue.js`](site/src/catalogue.js) contains all the rules.
+An email that matches two rules appears in both searches until you delete it. The file [`site/src/catalogue.js`](site/src/catalogue.js) contains all the rules.
 
 ## Safeguards
 
-- The tool ticks nothing for you and moves nothing without confirmation.
-- The tool moves emails to the trash. It erases nothing permanently and does not empty the trash.
-- The tool leaves aside starred emails, sent emails, drafts and those you have filed under a label.
+- The tool deletes nothing: you act in your email service, and deleted emails go to its trash.
+- The Gmail searches exclude starred emails, sent emails, drafts and those you have filed under a label.
 - The delivery notices rule excludes emails with attachments, to spare invoices.
-- The results count only the emails that the email service confirms it has moved. After an interruption, they state what is done and what remains.
 
-## How the tool measures size
-
-The number of emails is exact. The size is an estimate:
-
-- the tool reads the exact size of emails of 1 MB and over, which account for most of the total size;
-- it sorts the others into six size ranges and counts each range at its median value.
-
-Gmail limits reading to about 300 emails per minute per person. Reading the size of each email would take nearly half an hour for 8,000 emails.
-
-The email service frees the space when you empty the trash, or after 30 days.
+The email service frees the space when you empty the trash. Gmail empties it after 30 days.
 
 ## Privacy
 
-The tool runs in your browser, which talks to the email service without an intermediary. The INR's server serves static files. It receives no emails, no passwords and no sign-in tokens. The tool writes nothing to the browser.
+The tool runs in your browser and has no access to your mailbox: it opens your email service in a new tab. The INR's server serves static files. It receives no emails, no passwords and none of the numbers you enter. The tool writes nothing to the browser.
 
 The INR measures traffic with Matomo, installed on its own server, from the Nginx log: no script in the pages, no cookies, truncated IP addresses. The [Personal data](https://boitenette.institutnr.org/confidentialite/) page details this processing.
 
 ## Email services
 
-| Email service | What the tool plans |
+| Email service | What the tool offers |
 |---|---|
-| Gmail | Analysis, move to trash and results, in the first version |
+| Gmail | Searches per type or grouped, opened from a link |
 | Outlook.com, Hotmail, Microsoft 365 | Searches written by the tool, to paste into the search bar. Checked on 20 December 2026 on Microsoft 365, not on Outlook.com. Outlook does not open any search from a link |
-| Orange, Free, Yahoo, iCloud and others | Search sheets to copy into the email service, without size calculation |
-
-The email services in the third row offer no access from a browser.
+| Orange, Free, Yahoo, iCloud and others | Words to search for, type by type |
 
 ## Code organisation
 
@@ -123,52 +102,40 @@ The code uses neither a framework nor a build step. The `site/` folder is publis
 
 | File | Role |
 |---|---|
-| `site/src/catalogue.js` | The categories, their rules and the size ranges. Data only. |
-| `site/src/moteur.js` | Analysis, cleanup, results and undo. It knows nothing about the email service. |
-| `site/src/guide.js` | The flow without sign-in: Gmail search link, search to copy, reading of the numbers entered, measurement before and after, results. |
-| `site/src/fournisseurs/demo.js` | The fictitious in-memory mailbox, for the tutorial and the tests. |
-| `site/src/fournisseurs/gmail.js` | The Gmail provider: same contract, through the Gmail API. |
+| `site/src/catalogue.js` | The categories and their rules. Data only. |
+| `site/src/guide.js` | The flow: Gmail search link, search to copy, reading of the numbers entered, measurement before and after, results. |
 | `site/src/fournisseurs/requete-gmail.js` | The translation of the catalogue criteria into a Gmail search. |
 | `site/src/fournisseurs/requete-outlook.js` | The translation of the same criteria into an Outlook search, to paste into its search bar. |
-| `site/src/fournisseurs/file-appels.js` | The call queue: rate below the quota, retries. |
-| `site/src/connexion-google.js` | Google sign-in, loaded on click. |
-| `site/src/config.js` | The Google client ID. Empty: tutorial only. |
 | `site/src/etat.js` | The single state of the interface and its transitions. |
-| `site/src/interface/` | The six screens and their sequence. |
+| `site/src/interface/` | The two screens, guide and results, and their sequence. |
 | `site/src/textes/fr.js` | All the displayed texts. |
 | `site/questions/`, `site/mentions-legales/`, `site/confidentialite/`, `site/accessibilite/` | The FAQ and the information pages, in HTML without scripts. |
 | `infra/` | Nginx configurations, installation and Matomo import scripts. |
-| `tests/` | The tests of the engine, the provider and the state. |
+| `tests/` | The tests of the searches, the results, the state and accessibility. |
 
-To connect another email service, write a provider that exposes the four operations described at the top of `demo.js`.
+To add an email service, extend the `MESSAGERIES` list in `site/src/guide.js`.
 
-Two documents detail the choices: the [design of the first version](docs/conception/2026-12-20-conception-v1.md) and the [prototype plan](docs/plans/2026-12-20-prototype-boite-fictive.md).
+Two documents detail the choices: the [design of the first version](docs/conception/2026-12-20-conception-v1.md) and the [prototype plan](docs/plans/2026-12-20-prototype-boite-fictive.md). They cover the flow connected to Gmail, removed on 1 January 2027 because no screen led to it. Its code remains in the Git history, at commit `151f8bd`.
 
 The [delivery procedure](docs/deploiement.md) describes the installation on the INR's server.
 
-## Known limitations of the prototype
+## Known limitations
 
 - We have checked the flow in Chrome. Firefox, Safari and Edge remain to be tried.
 - The flow with the keyboard alone, with a screen reader and at 200% zoom remains to be checked.
-- The interface has no automated tests.
+- The automated interface tests cover the accessibility of the guide and the results, not a full run in a browser.
 - The interface exists in French only.
 
-## Open questions
+## Open question
 
-1. **Google's reply.** Access to Gmail requires an authorisation that Google classifies as "restricted" and verifies before any opening to the public. Two points depend on its reply:
-   - The documentation ties the paid security audit to data passing through a server. Boîte Nette has no such server, but no page states that a tool of this type is exempt.
-   - Google's list of approved uses does not mention mailbox cleanup.
-2. **Fallback solution.** If Google refuses, the same catalogue will feed a Google Sheets script that each person copies into their own account.
-3. **Moving to the trash in batches.** The Gmail documentation does not confirm that a batch call can apply the trash label. The Gmail integration will check this point first.
-4. **INR decisions.** The tool's domain name, the Google Cloud account that will carry the application and the opening date.
-5. **Collective counter.** The Digital Cleanup Day website could add up the results that participants report.
+**Collective counter.** The Digital Cleanup Day website could add up the results that participants report.
 
 ## Rejected options
 
 - **A service that connects to mailboxes from the server, with the user's password.** A site that asks for the password of an email account looks like a phishing attempt. The INR would also bear responsibility for full access to the public's mailboxes.
 - **An executable to download.** macOS and Windows block unsigned programs, and signing costs money every year.
 - **A CO₂ equivalent in the results.** The emission figures per stored email are disputed. The results display the number and the size.
-- **Reading the event date in invitations.** It uses too much Gmail quota. The first version relies on the age of the email.
+- **Reading the event date in invitations.** An email search does not know it. The tool relies on the age of the email.
 
 ## Contributing
 

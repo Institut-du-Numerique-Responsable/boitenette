@@ -1,10 +1,8 @@
-// Traduit les critères du catalogue en recherche Gmail (paramètre « q » de
-// messages.list, même syntaxe que la barre de recherche de Gmail).
+// Traduit les critères du catalogue en recherche pour la barre de Gmail.
 //
 // Deux points restent à vérifier sur un vrai compte :
-//   - « larger: » et « smaller: » comparent-ils au sens strict ? Un email dont la
-//     taille tombe pile sur une borne peut manquer ou compter deux fois. Le moteur
-//     dédoublonne par identifiant, l'écart porte donc sur un octet de taille.
+//   - « larger: » et « smaller: » comparent-ils au sens strict ? L'écart porte
+//     sur un octet de taille.
 //   - « older_than: » compte en jours pleins.
 
 // Gardes appliquées à toute recherche. Gmail écarte déjà de lui-même les

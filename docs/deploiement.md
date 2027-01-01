@@ -51,28 +51,6 @@ ssh ovh-rise 'sudo /bin/bash ~/scripts/boitenette-installer.sh'
 
 Si Nginx refuse une configuration, le script remet la précédente en place et s'arrête.
 
-## Activer la connexion à Gmail
-
-Le site en ligne propose le seul tutoriel tant que `googleClientId` est vide dans `site/src/config.js`. L'activation demande quatre étapes, dans cet ordre.
-
-1. **Projet Google Cloud.** Créez le projet sous le compte Google de l'INR, activez l'API Gmail, configurez l'écran de consentement (nom « Boîte Nette », domaine `institutnr.org`, liens vers les pages Données personnelles et Mentions légales) avec la seule autorisation `https://www.googleapis.com/auth/gmail.modify`. Créez un identifiant client OAuth de type « Application Web », avec `https://boitenette.institutnr.org` pour seule origine JavaScript autorisée.
-2. **Comptes de test.** Tant que Google n'a pas vérifié l'application, elle reste en mode « Test » : 100 comptes au plus, inscrits un par un dans l'écran de consentement, et un avertissement de Google à la connexion.
-3. **Configuration du site.** Renseignez `googleClientId`, puis élargissez la politique de sécurité dans `infra/boitenette.nginx.conf` :
-   - `script-src 'self' https://accounts.google.com` ;
-   - `connect-src https://gmail.googleapis.com` ;
-   - `frame-src https://accounts.google.com` ;
-   - `Cross-Origin-Opener-Policy: same-origin-allow-popups`, pour que la fenêtre de Google rende la main à la page.
-
-   Cette liste vient de la documentation de Google Identity Services. Vérifiez-la dans la console du navigateur au premier essai.
-4. **Pages du site.** Mettez à jour Données personnelles, la foire aux questions et l'accueil avant l'ouverture : autorisation demandée, données lues (expéditeur, objet, date, taille), engagement de Google sur l'usage limité des données.
-
-Points à vérifier sur un vrai compte, avant toute ouverture :
-
-- `messages.batchModify` accepte le libellé `TRASH`. Sinon le fournisseur passe email par email, à 300 emails par minute.
-- Retirer le libellé `TRASH` remet l'email à sa place d'origine, boîte de réception comprise.
-- `larger:`, `smaller:`, `older_than:` et `has:nouserlabels` se comportent comme le fournisseur le suppose.
-- La fenêtre de Google s'ouvre au premier clic sur Safari et Firefox, sur ordinateur et sur téléphone.
-
 ## Mesure de fréquentation
 
 Matomo, installé sur le même serveur, reçoit le journal de Nginx. Les pages ne chargent aucun script de mesure et ne déposent aucun cookie.
@@ -124,6 +102,6 @@ mv -Tf /applis/boitenette/current-suivant /applis/boitenette/current
 - **HTTPS imposé.** Le site redirige toute requête HTTP vers HTTPS et envoie l'en-tête HSTS pour un an. Il accepte TLS 1.2 et 1.3. Certbot renouvelle le certificat Let's Encrypt sans intervention.
 - **Isolation.** Aucun autre site ne peut afficher la page dans un cadre ni charger ses fichiers.
 - **Journal des visites réservé à la mesure de fréquentation.** Nginx écrit `/var/log/nginx/boitenette-access.log`. Le script d'import l'envoie à Matomo toutes les 15 minutes, puis le supprime. Si Matomo refuse un journal, le script le garde, le renvoie au passage suivant et le supprime au bout de 14 jours. Nginx écrit aussi les erreurs critiques dans `/var/log/nginx/boitenette.error.log`.
-- **Politique de sécurité stricte.** La page charge ses scripts, ses styles, sa police et ses images depuis son propre domaine. Elle ne contacte aucun autre serveur. Le branchement à Gmail ajoutera les domaines de Google.
+- **Politique de sécurité stricte.** La page charge ses scripts, ses styles, sa police et ses images depuis son propre domaine. Elle ne contacte aucun autre serveur.
 - **Hors des moteurs de recherche.** L'en-tête `X-Robots-Tag: noindex` reste en place tant que l'outil est un prototype. Retirez-le à l'ouverture au public.
 - **Cache.** Le navigateur revalide la page, les scripts et les styles à chaque visite. Il garde la police et les logos 30 jours.
