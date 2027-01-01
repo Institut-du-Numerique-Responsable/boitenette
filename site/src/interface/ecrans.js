@@ -248,7 +248,6 @@ function ligneType(etat, vue, categorie, messagerie, actions) {
       ? el("span", { class: "case" },
         el("input", {
           id: `cocher-${categorie.id}`, type: "checkbox", checked: vue.groupe.has(categorie.id),
-          "aria-label": t.cocher(libelle),
           surChangement: (evenement) => {
             if (evenement.currentTarget.checked) vue.groupe.add(categorie.id);
             else vue.groupe.delete(categorie.id);
@@ -261,7 +260,7 @@ function ligneType(etat, vue, categorie, messagerie, actions) {
     el("td", { class: "chiffre" },
       el("input", {
         id: `nombre-${categorie.id}`, class: "nombre", type: "text", inputmode: "numeric", autocomplete: "off", size: "5",
-        "aria-label": t.nombreDe(libelle),
+        "aria-label": t.nombreDe(libelle), title: t.nombreDe(libelle),
         value: etat.declare[categorie.id] ? String(etat.declare[categorie.id]) : "",
         surSaisie: () => {
           const direct = document.getElementById("bilan-direct");
@@ -294,6 +293,7 @@ export function rendreGuide(etat, vue, actions) {
           : outlook ? t.outlook.chapeau : (messagerie.adresse ? propre.chapeau(messagerie.nom) : propre.chapeauSansNom)),
         outlook && captureOutlook(),
         el("table", { class: "categories types" },
+          el("caption", { class: "invisible" }, t.legende),
           el("thead", {}, el("tr", {},
             el("th", { scope: "col" }, t.colonneType),
             !gmail && el("th", { scope: "col" }, outlook ? t.colonneRecherche : t.colonneMots),
@@ -349,6 +349,7 @@ export function rendreBilanGuide(etat, vue, actions) {
         mesure === null ? t.poids(formaterPoids(bilan.poids)) : t.poidsMesure(formaterPoids(mesure)))),
     mesure !== null && el("p", {}, t.origineMesure, bilan.nombre > 0 && ` ${t.estimation(formaterPoids(bilan.poids))}`),
     bilan.nombre > 0 && el("table", { class: "categories" },
+      el("caption", { class: "invisible" }, t.legende),
       el("thead", {}, el("tr", {},
         el("th", { scope: "col" }, t.colonneCategorie),
         el("th", { scope: "col", class: "chiffre" }, t.colonneNombre),
@@ -561,6 +562,7 @@ export function rendreBilan(etat, vue, actions) {
     bilan.interrompu && el("p", { class: "alerte" }, t.interrompu(formaterNombre(bilan.restants.length))),
     bilan.echecs.length > 0 && el("p", { class: "alerte" }, t.echecs(formaterNombre(bilan.echecs.length))),
     !etat.annule && el("table", { class: "categories" },
+      el("caption", { class: "invisible" }, t.legende),
       el("thead", {}, el("tr", {},
         el("th", { scope: "col" }, t.colonneCategorie),
         el("th", { scope: "col", class: "chiffre" }, t.colonneNombre),
