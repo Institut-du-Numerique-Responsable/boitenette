@@ -11,7 +11,7 @@
 
 Boîte Nette helps everyone clear their mailbox of emails they no longer need. The tool prepares the searches, you delete the emails in your own email service, then it displays the number of emails you noted and the space freed. It does not connect to any mailbox.
 
-The Institut du Numérique Responsable (INR) develops this tool for Digital Cleanup Day. It will join the toolbox on the event's website.
+The Institut du Numérique Responsable (INR) develops this tool for Digital Cleanup Day. The event's website [presents it](https://digital-cleanup-day.fr/outils/boite-nette/) in French.
 
 ## Project status
 
