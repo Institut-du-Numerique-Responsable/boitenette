@@ -9,11 +9,12 @@ class Noeud {
   setAttribute(nom, valeur) { this.attributs[nom] = String(valeur); }
   addEventListener() {}
   append(enfant) { this.enfants.push(enfant); }
+  replaceChildren(...enfants) { this.enfants = enfants; this.dessins = (this.dessins ?? 0) + 1; }
   tous(balise) { return this.enfants.filter((e) => e instanceof Noeud).flatMap((e) => [...(e.balise === balise ? [e] : []), ...e.tous(balise)]); }
   get texte() { return this.enfants.map((e) => (e instanceof Noeud ? e.texte : String(e))).join(""); }
 }
 globalThis.document = { createElement: (balise) => new Noeud(balise), getElementById: () => null };
-const { rendreBilan, rendreBilanGuide, rendreGuide } = await import("../site/src/interface/ecrans.js");
+const { rendreBilanGuide, rendreGuide } = await import("../site/src/interface/ecrans.js");
 
 const ID = CATALOGUE.categories[0].id;
 const etat = (messagerie = "gmail") => ({ messagerie, declare: { [ID]: 12 }, mesure: {} });
@@ -32,12 +33,23 @@ test("RGAA 11.1 : chaque champ de nombre a un title identique à son nom", () =>
 });
 
 test("RGAA 5.4 : chaque tableau a un titre", () => {
-  const bilan = { categories: [{ id: ID, nombre: 2, poids: 3 }], reussis: [], echecs: [], restants: [], interrompu: false };
-  const ecrans = [guide("gmail"), guide("outlook"), rendreBilanGuide(etat(), {}, {}), rendreBilan({ bilan, annule: false }, {}, {})];
+  const ecrans = [guide("gmail"), guide("outlook"), rendreBilanGuide(etat(), {}, {})];
   for (const ecran of ecrans) {
     const tableaux = ecran.tous("table");
     assert.equal(tableaux.length, 1);
     assert.equal(tableaux[0].enfants[0].balise, "caption");
     assert.ok(tableaux[0].enfants[0].texte.length > 0);
   }
+});
+
+test("le lien d'évitement ne redessine pas l'écran : les nombres saisis restent", async () => {
+  const principal = new Noeud("main");
+  const ecoutes = {};
+  document.querySelector = () => principal;
+  globalThis.window = { addEventListener: (type, f) => { ecoutes[type] = f; }, scrollTo() {} };
+  await import("../site/src/interface/app.js");
+  assert.equal(principal.dessins, 1);
+  ecoutes.popstate?.();
+  ecoutes.hashchange?.();
+  assert.equal(principal.dessins, 1);
 });

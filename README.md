@@ -9,27 +9,21 @@
 
 # Boîte Nette
 
-Boîte Nette aide chacun à vider sa messagerie des emails devenus inutiles. L'outil montre ce qu'il a trouvé, met à la corbeille ce que vous choisissez, puis affiche le nombre d'emails et une estimation du poids libéré.
+Boîte Nette aide chacun à vider sa messagerie des emails devenus inutiles. L'outil prépare les recherches, vous supprimez les emails dans votre messagerie, puis il affiche le nombre d'emails que vous avez noté et le poids libéré. Il ne se connecte à aucune boîte.
 
 L'Institut du Numérique Responsable (INR) développe cet outil pour le Digital Cleanup Day. Il rejoindra la boîte à outils du site de l'événement.
 
 ## Où en est le projet
 
-| Étape | État |
-|---|---|
-| Parcours automatique sur une boîte fictive | Code conservé et testé, retiré de l'interface |
-| Parcours sans connexion : recherches ouvertes dans Gmail (une par type ou groupées), recherches à copier pour Outlook.com et Microsoft 365, mots à chercher pour huit autres messageries, suppression par la personne, bilan mesuré (espace occupé avant et après) ou estimé | Fait, en ligne. Sans limite d'utilisateurs ni vérification de Google |
-| Fournisseur Gmail et connexion Google | Code écrit et testé sur une fausse API. Inactif tant qu'aucun identifiant Google n'est configuré |
-| Essai sur de vrais comptes Gmail de test | À faire |
-| Dossier de vérification auprès de Google | À faire |
-| Ouverture au public | Après la réponse de Google |
-| Outlook connecté | Deuxième version |
+L'outil est en ligne : <https://boitenette.institutnr.org/>. Il propose :
 
-Le prototype déroule le parcours complet dans le navigateur, sur environ 9 000 emails inventés. Il ne se connecte à aucune messagerie.
+- pour Gmail, une recherche par type ou groupée, ouverte dans un nouvel onglet ;
+- pour Outlook.com et Microsoft 365, des recherches à copier ;
+- pour huit autres messageries, des mots à chercher.
 
-Vous pouvez l'essayer en ligne : <https://boitenette.institutnr.org/>.
+Il n'y a ni limite d'utilisateurs, ni autorisation à donner à Google.
 
-## Essayer le prototype
+## Essayer l'outil en local
 
 Il vous faut Python 3 pour servir la page. Le projet n'installe aucune dépendance.
 
@@ -41,7 +35,7 @@ python3 -m http.server --directory site 8000
 
 Ouvrez `http://localhost:8000` : l'outil s'ouvre sur l'écran de nettoyage.
 
-Pour lancer les 107 tests, avec Node.js 20 ou plus :
+Pour lancer les tests, avec Node.js 20 ou plus :
 
 ```bash
 npm test
@@ -49,13 +43,11 @@ npm test
 
 ## Le parcours
 
-1. **Analyse.** L'outil parcourt la boîte et ne modifie rien. Vous pouvez l'arrêter.
-2. **Choix.** Un tableau présente chaque catégorie avec son nombre d'emails et son poids estimé. Aucune case n'est cochée d'avance. « Voir » liste les emails d'une catégorie, et « Garder cet email » en retire un de la sélection.
-3. **Confirmation.** L'outil rappelle le nombre et le poids, puis attend votre accord.
-4. **Nettoyage.** L'outil déplace les emails vers la corbeille, par paquets.
-5. **Bilan.** L'outil affiche ce qu'il a déplacé. « Annuler » remet les emails à leur place.
+1. **Messagerie.** Vous choisissez la vôtre. Les recherches s'adaptent.
+2. **Nettoyage.** Pour chaque type d'emails, vous ouvrez ou copiez la recherche, puis vous supprimez ce que vous voulez dans votre messagerie. L'outil ne coche rien d'avance.
+3. **Bilan.** Vous notez les nombres d'emails supprimés, ou l'espace occupé avant et après. L'outil affiche le total et le poids libéré.
 
-## Ce que l'outil propose de mettre à la corbeille
+## Ce que l'outil propose de supprimer
 
 | Catégorie | Règle |
 |---|---|
@@ -80,42 +72,29 @@ Le bilan donne un nombre d'emails et un poids. Deux mesures existent.
 
 La moyenne géométrique convient à une grandeur très étalée comme la taille des emails, où les petits sont bien plus nombreux que les gros. C'est une hypothèse de l'outil, sans mesure sur de vraies boîtes.
 
-Un email qui répond à deux règles compte une seule fois, dans la première catégorie du tableau. Le fichier [`site/src/catalogue.js`](site/src/catalogue.js) contient toutes les règles.
+Un email qui répond à deux règles apparaît dans les deux recherches tant que vous ne l'avez pas supprimé. Le fichier [`site/src/catalogue.js`](site/src/catalogue.js) contient toutes les règles.
 
 ## Garde-fous
 
-- L'outil ne coche rien à votre place et ne déplace rien sans confirmation.
-- L'outil met les emails à la corbeille. Il n'efface rien pour de bon et ne vide pas la corbeille.
-- L'outil laisse de côté les emails marqués d'une étoile, les emails envoyés, les brouillons et ceux que vous avez rangés sous un libellé.
+- L'outil ne supprime rien : vous agissez dans votre messagerie, et les emails supprimés vont dans sa corbeille.
+- Les recherches Gmail écartent les emails marqués d'une étoile, les emails envoyés, les brouillons et ceux que vous avez rangés sous un libellé.
 - La règle des avis de livraison écarte les emails avec pièce jointe, pour épargner les factures.
-- Le bilan compte les seuls emails que la messagerie confirme avoir déplacés. Après une interruption, il dit ce qui est fait et ce qui reste.
 
-## Comment l'outil mesure le poids
-
-Le nombre d'emails est exact. Le poids est une estimation :
-
-- l'outil lit la taille exacte des emails de 1 Mo et plus, qui portent l'essentiel du poids ;
-- il range les autres dans six tranches de taille et compte chaque tranche à sa valeur médiane.
-
-Gmail limite la lecture à environ 300 emails par minute et par personne. Lire la taille de chaque email prendrait près d'une demi-heure pour 8 000 emails.
-
-La messagerie libère la place quand vous videz la corbeille, ou au bout de 30 jours.
+La messagerie libère la place quand vous videz la corbeille. Gmail la vide au bout de 30 jours.
 
 ## Vie privée
 
-L'outil tourne dans votre navigateur, qui parle à la messagerie sans intermédiaire. Le serveur de l'INR sert des fichiers statiques. Il ne reçoit ni email, ni mot de passe, ni jeton de connexion. L'outil n'écrit rien dans le navigateur.
+L'outil tourne dans votre navigateur et n'accède pas à votre messagerie : il l'ouvre dans un nouvel onglet. Le serveur de l'INR sert des fichiers statiques. Il ne reçoit ni email, ni mot de passe, ni les nombres que vous saisissez. L'outil n'écrit rien dans le navigateur.
 
 L'INR mesure la fréquentation avec Matomo, installé sur son serveur, à partir du journal de Nginx : aucun script dans les pages, aucun cookie, adresse IP tronquée. La page [Données personnelles](https://boitenette.institutnr.org/confidentialite/) détaille ce traitement.
 
 ## Messageries
 
-| Messagerie | Ce que l'outil prévoit |
+| Messagerie | Ce que l'outil propose |
 |---|---|
-| Gmail | Analyse, mise à la corbeille et bilan, dans la première version |
+| Gmail | Recherches par type ou groupées, ouvertes par un lien |
 | Outlook.com, Hotmail, Microsoft 365 | Recherches écrites par l'outil, à coller dans la barre de recherche. Vérifiées le 20 décembre 2026 sur Microsoft 365, pas sur Outlook.com. Outlook n'ouvre aucune recherche depuis un lien |
-| Orange, Free, Yahoo, iCloud et autres | Fiches de recherches à copier dans la messagerie, sans calcul du poids |
-
-Les messageries de la troisième ligne n'offrent pas d'accès depuis un navigateur.
+| Orange, Free, Yahoo, iCloud et autres | Mots à chercher, type par type |
 
 ## Organisation du code
 
@@ -123,52 +102,40 @@ Le code n'utilise ni framework ni étape de compilation. Le dossier `site/` se p
 
 | Fichier | Rôle |
 |---|---|
-| `site/src/catalogue.js` | Les catégories, leurs règles et les tranches de taille. Données seules. |
-| `site/src/moteur.js` | Analyse, nettoyage, bilan et annulation. Il ignore tout de la messagerie. |
-| `site/src/guide.js` | Le parcours sans connexion : lien de recherche Gmail, recherche à copier, lecture des nombres saisis, mesure avant et après, bilan. |
-| `site/src/fournisseurs/demo.js` | La boîte fictive en mémoire, pour le tutoriel et les tests. |
-| `site/src/fournisseurs/gmail.js` | Le fournisseur Gmail : même contrat, par l'API de Gmail. |
+| `site/src/catalogue.js` | Les catégories et leurs règles. Données seules. |
+| `site/src/guide.js` | Le parcours : lien de recherche Gmail, recherche à copier, lecture des nombres saisis, mesure avant et après, bilan. |
 | `site/src/fournisseurs/requete-gmail.js` | La traduction des critères du catalogue en recherche Gmail. |
 | `site/src/fournisseurs/requete-outlook.js` | La traduction des mêmes critères en recherche Outlook, à coller dans sa barre de recherche. |
-| `site/src/fournisseurs/file-appels.js` | La file des appels : débit sous le quota, nouvelles tentatives. |
-| `site/src/connexion-google.js` | La connexion Google, chargée au clic. |
-| `site/src/config.js` | L'identifiant client Google. Vide : tutoriel seul. |
 | `site/src/etat.js` | L'état unique de l'interface et ses transitions. |
-| `site/src/interface/` | Les six écrans et leur enchaînement. |
+| `site/src/interface/` | Les deux écrans, guide et bilan, et leur enchaînement. |
 | `site/src/textes/fr.js` | Tous les textes affichés. |
 | `site/questions/`, `site/mentions-legales/`, `site/confidentialite/`, `site/accessibilite/` | La foire aux questions et les pages d'information, en HTML sans script. |
 | `infra/` | Configurations Nginx, scripts d'installation et d'import Matomo. |
-| `tests/` | Les tests du moteur, du fournisseur et de l'état. |
+| `tests/` | Les tests des recherches, du bilan, de l'état et de l'accessibilité. |
 
-Pour brancher une autre messagerie, écrivez un fournisseur qui expose les quatre opérations décrites en tête de `demo.js`.
+Pour ajouter une messagerie, complétez la liste `MESSAGERIES` de `site/src/guide.js`.
 
-Deux documents détaillent les choix : la [conception de la première version](docs/conception/2026-12-20-conception-v1.md) et le [plan du prototype](docs/plans/2026-12-20-prototype-boite-fictive.md).
+Deux documents détaillent les choix : la [conception de la première version](docs/conception/2026-12-20-conception-v1.md) et le [plan du prototype](docs/plans/2026-12-20-prototype-boite-fictive.md). Ils portent sur le parcours connecté à Gmail, retiré le 1er janvier 2027 parce qu'aucun écran n'y menait. Son code reste dans l'historique Git, au commit `151f8bd`.
 
 La [procédure de livraison](docs/deploiement.md) décrit l'installation sur le serveur de l'INR.
 
-## Limites connues du prototype
+## Limites connues
 
 - Nous avons vérifié le parcours dans Chrome. Firefox, Safari et Edge restent à essayer.
 - Le parcours au clavier seul, avec un lecteur d'écran et à 200 % de zoom reste à vérifier.
-- L'interface n'a pas de tests automatiques.
+- Les tests automatiques de l'interface portent sur l'accessibilité du guide et du bilan, pas sur un parcours dans un navigateur.
 - L'interface existe en français seulement.
 
-## Questions ouvertes
+## Question ouverte
 
-1. **Réponse de Google.** L'accès à Gmail demande une autorisation que Google classe « restreinte » et vérifie avant toute ouverture au public. Deux points dépendent de sa réponse :
-   - La documentation lie l'audit de sécurité payant au passage des données par un serveur. Boîte Nette n'en a pas, mais aucune page n'écrit qu'un outil de ce type en est dispensé.
-   - La liste des usages approuvés par Google ne cite pas le nettoyage de boîte.
-2. **Solution de repli.** Si Google refuse, le même catalogue alimentera un script Google Sheets que chaque personne copie dans son propre compte.
-3. **Mise à la corbeille par paquets.** La documentation de Gmail ne confirme pas qu'un appel groupé peut poser le libellé de corbeille. Le branchement à Gmail vérifiera ce point en premier.
-4. **Décisions de l'INR.** Le nom de domaine de l'outil, le compte Google Cloud qui portera le dossier et la date d'ouverture.
-5. **Compteur collectif.** Le site du Digital Cleanup Day pourrait additionner les bilans que les participants déclarent.
+**Compteur collectif.** Le site du Digital Cleanup Day pourrait additionner les bilans que les participants déclarent.
 
 ## Choix écartés
 
 - **Un service qui se connecte aux boîtes depuis le serveur, avec le mot de passe de la personne.** Un site qui demande le mot de passe d'une messagerie ressemble à une tentative d'hameçonnage. L'INR porterait aussi la responsabilité d'un accès complet aux boîtes du public.
 - **Un exécutable à télécharger.** macOS et Windows bloquent les programmes non signés, et la signature coûte chaque année.
 - **Un équivalent CO₂ dans le bilan.** Les chiffres d'émissions par email stocké sont contestés. Le bilan affiche le nombre et le poids.
-- **La lecture de la date des événements dans les invitations.** Elle consomme trop de quota Gmail. La première version se fie à l'ancienneté de l'email.
+- **La lecture de la date des événements dans les invitations.** Une recherche de messagerie ne la connaît pas. L'outil se fie à l'ancienneté de l'email.
 
 ## Contribuer
 

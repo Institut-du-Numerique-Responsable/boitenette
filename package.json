@@ -3,5 +3,5 @@
   "private": true,
   "type": "module",
   "license": "EUPL-1.2",
-  "scripts": { "test": "node --test tests/" }
+  "scripts": { "test": "node --test" }
 }

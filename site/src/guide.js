@@ -38,10 +38,6 @@ export function rechercheGmail(criteres) {
 
 // Gmail lit la recherche dans le fragment de l'adresse : elle ne part vers
 // aucun serveur. « u/0 » désigne le premier compte ouvert dans le navigateur.
-export function lienGmail(criteres) {
-  return lienDeRecherche(rechercheGmail(criteres));
-}
-
 function lienDeRecherche(recherche) {
   return `https://mail.google.com/mail/u/0/#search/${encodeURIComponent(recherche)}`;
 }
@@ -102,9 +98,6 @@ export function bilanDeclare(catalogue, declare) {
     const poidsUnitaire = categorie.poidsEstime ?? POIDS_MOYEN;
     categories.push({ id: categorie.id, nombre, poids: nombre * poidsUnitaire });
   }
-  // La recherche groupée mêle les types : elle compte au poids moyen.
-  const groupe = lireNombre(declare.groupe ?? 0);
-  if (groupe > 0) categories.push({ id: "groupe", nombre: groupe, poids: groupe * POIDS_MOYEN });
   return {
     categories,
     nombre: categories.reduce((somme, categorie) => somme + categorie.nombre, 0),

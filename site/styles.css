@@ -56,7 +56,6 @@ body {
   padding-right: 1.5rem;
 }
 
-
 /* En-tête et pied : bandeaux bleu foncé, comme sur le site de l'événement. */
 
 .entete {
@@ -348,9 +347,6 @@ a.bouton {
   font-weight: 400;
 }
 
-.ecran > ol { max-width: 38rem; margin: 0 0 1rem; padding-left: 1.5rem; }
-.ecran > ol > li { margin-bottom: 0.375rem; }
-
 button.principal, a.bouton.principal {
   padding: 0.5rem 1.75rem;
   border-color: var(--dcd-rose);
@@ -362,14 +358,6 @@ button.principal, a.bouton.principal {
 button.principal:hover, a.bouton.principal:hover {
   border-color: var(--dcd-rouge-principal);
   background: var(--dcd-rouge-principal);
-}
-
-button[aria-disabled="true"],
-button[aria-disabled="true"]:hover {
-  border-color: var(--dcd-bordure);
-  background: var(--dcd-fond-neutre);
-  color: var(--dcd-texte-secondaire);
-  cursor: not-allowed;
 }
 
 button.discret {
@@ -389,7 +377,7 @@ button.discret {
 
 /* Messages */
 
-.avis, .alerte {
+.alerte {
   padding: 0.875rem 1.25rem;
   border-radius: 1rem;
   background: var(--dcd-bleu-pale);
@@ -401,18 +389,7 @@ button.discret {
   font-weight: 700;
 }
 
-.aide, .etape { color: var(--dcd-texte-secondaire); font-size: 0.9375rem; }
-
-/* Progression */
-
-progress {
-  display: block;
-  width: 100%;
-  max-width: 38rem;
-  height: 0.875rem;
-  margin: 1.5rem 0 0.5rem;
-  accent-color: var(--dcd-bleu-principal);
-}
+.aide { color: var(--dcd-texte-secondaire); font-size: 0.9375rem; }
 
 /* Tableau des catégories : une carte blanche, bordure fine, sans ombre. */
 
@@ -436,11 +413,7 @@ progress {
 }
 
 .categories tbody tr:last-child > th,
-.categories tbody tr:last-child > td,
-.categories tbody tr.categorie:nth-last-child(2) > th,
-.categories tbody tr.categorie:nth-last-child(2) > td { border-bottom: 0; }
-
-.categories tbody tr.zone-emails:last-child:not([hidden]) > td { border-top: 1px solid var(--dcd-bordure); }
+.categories tbody tr:last-child > td { border-bottom: 0; }
 
 .categories thead th {
   background: var(--dcd-bleu-pale);
@@ -451,8 +424,6 @@ progress {
 .categories .chiffre { text-align: right; white-space: nowrap; }
 
 .categories tbody th { font-weight: 400; }
-
-.categorie.vide { color: var(--dcd-texte-secondaire); }
 
 .case { display: flex; align-items: flex-start; gap: 0.75rem; }
 
@@ -467,53 +438,7 @@ progress {
 .libelle { display: block; font-weight: 700; }
 .regle { display: block; color: var(--dcd-texte-secondaire); font-size: 0.9375rem; }
 
-/* Le poids, seul élément visuel de la page : une barre par catégorie. */
-.barre {
-  height: 0.5rem;
-  margin: 0.75rem 0 0.75rem 2.25rem;
-  border-radius: var(--dcd-arrondi-bouton);
-  overflow: hidden;
-  background: var(--dcd-bleu-pale);
-}
-
-.barre-pleine {
-  height: 100%;
-  border-radius: var(--dcd-arrondi-bouton);
-  background: var(--dcd-bleu-principal);
-}
-
-.categorie .discret { margin-left: 2.25rem; }
-
-.zone-emails td { padding: 0 1rem 1rem; background: var(--dcd-fond-page); }
-
-.emails { margin: 0; padding: 0; list-style: none; }
-
-.email {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid var(--dcd-bordure);
-}
-
-.email-texte { flex: 1 1 14rem; min-width: 0; }
-.email-objet { display: block; overflow-wrap: anywhere; }
-.email-details { display: block; color: var(--dcd-texte-secondaire); font-size: 0.875rem; overflow-wrap: anywhere; }
-
-.liste-vide { margin: 0.75rem 0 0; color: var(--dcd-texte-secondaire); }
-
-.zone-emails .discret { margin-top: 0.75rem; }
-.zone-emails .email .discret { margin-top: 0; }
-
-.notes { max-width: 38rem; padding-left: 1.25rem; color: var(--dcd-texte-secondaire); font-size: 0.9375rem; }
-
 .selection { margin: 1.5rem 0 0; font-weight: 700; }
-
-/* Confirmation et bilan */
-
-.question { font-family: var(--dcd-police-titres); font-size: 1.375rem; font-weight: 700; line-height: 1.3; }
 
 /* Le bilan : le chiffre clé sur une carte bleu foncé. */
 .resultat {
@@ -555,8 +480,6 @@ progress {
   .categories thead th:nth-child(3), .categories tbody td:nth-child(3) { width: 5.25rem; }
   .categories .chiffre { white-space: normal; }
   .libelle, .regle { overflow-wrap: anywhere; }
-  .barre, .categorie .discret { margin-left: 0; }
-  .zone-emails td { padding: 0 0.5rem 0.75rem; }
   button.principal { padding: 0.5rem 1.25rem; }
 }
 
