@@ -123,7 +123,7 @@ mv -Tf /applis/boitenette/current-suivant /applis/boitenette/current
 
 - **HTTPS imposé.** Le site redirige toute requête HTTP vers HTTPS et envoie l'en-tête HSTS pour un an. Il accepte TLS 1.2 et 1.3. Certbot renouvelle le certificat Let's Encrypt sans intervention.
 - **Isolation.** Aucun autre site ne peut afficher la page dans un cadre ni charger ses fichiers.
-- **Journal des visites réservé à la mesure de fréquentation.** Nginx écrit `/var/log/nginx/boitenette-access.log`. Le script d'import l'envoie à Matomo toutes les 15 minutes, puis le supprime. Nginx écrit aussi les erreurs critiques dans `/var/log/nginx/boitenette.error.log`.
+- **Journal des visites réservé à la mesure de fréquentation.** Nginx écrit `/var/log/nginx/boitenette-access.log`. Le script d'import l'envoie à Matomo toutes les 15 minutes, puis le supprime. Si Matomo refuse un journal, le script le garde, le renvoie au passage suivant et le supprime au bout de 14 jours. Nginx écrit aussi les erreurs critiques dans `/var/log/nginx/boitenette.error.log`.
 - **Politique de sécurité stricte.** La page charge ses scripts, ses styles, sa police et ses images depuis son propre domaine. Elle ne contacte aucun autre serveur. Le branchement à Gmail ajoutera les domaines de Google.
 - **Hors des moteurs de recherche.** L'en-tête `X-Robots-Tag: noindex` reste en place tant que l'outil est un prototype. Retirez-le à l'ouverture au public.
 - **Cache.** Le navigateur revalide la page, les scripts et les styles à chaque visite. Il garde la police et les logos 30 jours.
